@@ -6,6 +6,7 @@
     "build": "pnpm -F @playplay/shared build && pnpm -F @playplay/server build && pnpm -F @playplay/web build",
     "lint": "pnpm -r lint",
     "setup": "node scripts/setup.mjs",
+    "reset-password": "node scripts/reset-password.mjs",
     "start": "node packages/server/dist/index.js"
   },
   "devDependencies": {

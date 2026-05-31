@@ -12,8 +12,17 @@ export const DEFAULTS = {
   MUSIC_SOURCE: "local" as const,
   DEFAULT_PLAYLIST_SOURCE: "history" as const,
   DEFAULT_PLAYLIST_SHUFFLE: true,
-  RATE_LIMIT_MAX_REGISTRATIONS: 3,
   RATE_LIMIT_WINDOW_MS: 30 * 60 * 1000, // 30 minutes
+  // Registration is rate-limited two ways. The per-IP cap is a generous
+  // anti-flood backstop — a whole venue shares one network address, so it
+  // must clear a real crowd of first-time patrons while still stopping a
+  // script hammering the endpoint. The per-device cap is the tight one the
+  // user-facing message actually refers to: a single device should never
+  // need to register more than a handful of times in a window.
+  RATE_LIMIT_REGISTER_PER_IP: 60,
+  RATE_LIMIT_REGISTER_PER_DEVICE: 5,
+  // Admin login brute-force protection (per IP).
+  RATE_LIMIT_ADMIN_LOGIN_PER_IP: 5,
   SPOTIFY_RELAY_URL: "https://spotify-relay.vercel.app",
 } as const;
 
