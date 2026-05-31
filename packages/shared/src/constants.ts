@@ -54,6 +54,58 @@ export const SOCKET_EVENTS = {
   VENUE_OTP_HIDE: "venue-otp:hide",
 } as const;
 
+// ---- Themes ----
+
+/**
+ * Every selectable built-in theme key. Single source of truth shared by
+ * the web theme system (labels/fonts live in the web ThemeContext) and the
+ * server's displayTheme validation. Add a new theme key here once.
+ */
+export const BUILT_IN_THEMES = [
+  "dark",
+  "light",
+  "midnight",
+  "sunset",
+  "synthwave",
+  "country",
+  "disco",
+  "punk",
+  "pop",
+  "hiphop",
+  "blues",
+  "roots",
+  "shadow",
+] as const;
+
+export type BuiltInTheme = (typeof BUILT_IN_THEMES)[number];
+
+/** Legacy theme keys → their current replacement. */
+export const LEGACY_THEME_ALIASES: Record<string, BuiltInTheme> = {
+  neon: "synthwave",
+  edm: "synthwave",
+};
+
+/** Type guard for a valid built-in theme key. */
+export function isBuiltInTheme(value: unknown): value is BuiltInTheme {
+  return (
+    typeof value === "string" &&
+    (BUILT_IN_THEMES as readonly string[]).includes(value)
+  );
+}
+
+/**
+ * Normalize a raw/stored theme value to a current key: applies legacy
+ * aliases, validates, and falls back when unrecognized.
+ */
+export function resolveTheme(
+  raw: string | null | undefined,
+  fallback: BuiltInTheme = "dark",
+): BuiltInTheme {
+  if (!raw) return fallback;
+  const aliased = LEGACY_THEME_ALIASES[raw] ?? raw;
+  return isBuiltInTheme(aliased) ? aliased : fallback;
+}
+
 // ---- Roles ----
 
 export const ROLES = {

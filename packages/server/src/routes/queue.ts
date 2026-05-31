@@ -12,7 +12,7 @@ import {
 } from "../services/queue.js";
 import { importSpotifyTrack } from "../services/spotify.js";
 import { prisma, parseSettings } from "../lib/prisma.js";
-import { QUEUE_STATUS, DEFAULTS } from "@playplay/shared";
+import { QUEUE_STATUS, DEFAULTS, resolveTheme } from "@playplay/shared";
 import { getLocalIp } from "../services/network.js";
 import { broadcastQueueUpdated, broadcastEntryAdded, broadcastEntryRemoved, broadcastNowPlayingChanged } from "../socket/broadcast.js";
 import { advanceQueue } from "../services/playback.js";
@@ -101,10 +101,10 @@ router.get("/display-settings", async (req, res, next) => {
     res.json({
       displayQrSize: (s.displayQrSize as number) ?? DEFAULTS.DISPLAY_QR_SIZE,
       displayShowHeader: (s.displayShowHeader as boolean) ?? DEFAULTS.DISPLAY_SHOW_HEADER,
-      displayTheme: (() => {
-        const t = (s.displayTheme as string) ?? DEFAULTS.DISPLAY_THEME;
-        return t === "neon" || t === "edm" ? "synthwave" : t;
-      })(),
+      displayTheme: resolveTheme(
+        s.displayTheme as string | undefined,
+        DEFAULTS.DISPLAY_THEME,
+      ),
       lanIp: (typeof s.lanAddressOverride === "string" && s.lanAddressOverride.trim())
         ? s.lanAddressOverride.trim()
         : getLocalIp(),

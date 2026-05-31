@@ -6,23 +6,19 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import {
+  BUILT_IN_THEMES,
+  LEGACY_THEME_ALIASES,
+  resolveTheme,
+  type BuiltInTheme,
+} from "@playplay/shared";
 
 // ---- Types ----
 
-export const BUILT_IN_THEMES = [
-  "dark",
-  "light",
-  "midnight",
-  "sunset",
-  "synthwave",
-  "country",
-  "disco",
-  "punk",
-  "pop",
-  "hiphop",
-] as const;
-
-export type BuiltInTheme = (typeof BUILT_IN_THEMES)[number];
+// Theme keys + their type are the shared source of truth; re-exported here
+// so web components can keep importing them from the theme module.
+export { BUILT_IN_THEMES };
+export type { BuiltInTheme };
 
 /** Display label for each theme. Picker UIs should render this, not the key. */
 export const THEME_LABELS: Record<BuiltInTheme, string> = {
@@ -33,9 +29,12 @@ export const THEME_LABELS: Record<BuiltInTheme, string> = {
   synthwave: "Outrun",
   country: "Hank",
   disco: "Y2K",
-  punk: "Sid",
+  punk: "Hazard",
   pop: "Bubblegum",
   hiphop: "Cypher",
+  blues: "Blues",
+  roots: "Roots",
+  shadow: "Shadow",
 };
 
 /** CSS variable overrides an admin can set per-venue */
@@ -77,10 +76,16 @@ const THEME_FONT_URL: Record<BuiltInTheme, string> = {
     "https://fonts.googleapis.com/css2?family=Bitter:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap",
   disco:
     "https://fonts.googleapis.com/css2?family=Audiowide&family=Inter:wght@400;500;600;700&display=swap",
-  punk: "https://fonts.googleapis.com/css2?family=Rubik+Spray+Paint&family=Special+Elite&display=swap",
+  punk: "https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Orbitron:wght@400;500;600;700;800&display=swap",
   pop: "https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap",
   hiphop:
     "https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap",
+  blues:
+    "https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@300;400;500;600;700&display=swap",
+  roots:
+    "https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;500;600;700&display=swap",
+  shadow:
+    "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Grenze:wght@400;500;600;700&display=swap",
 };
 
 const FONT_LINK_ID = "playplay-theme-font";
@@ -155,22 +160,20 @@ function clearCSSOverrides() {
 function getStoredTheme(): BuiltInTheme {
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
-    // Migration: legacy "neon" / "edm" values were renamed to "synthwave".
-    if (stored === "neon" || stored === "edm") {
+    const resolved = resolveTheme(stored, "dark");
+    // Persist legacy aliases (e.g. "neon"/"edm" → "synthwave") back to storage.
+    if (stored && stored !== resolved && LEGACY_THEME_ALIASES[stored]) {
       try {
-        localStorage.setItem(STORAGE_KEY, "synthwave");
+        localStorage.setItem(STORAGE_KEY, resolved);
       } catch {
         // ignore
       }
-      return "synthwave";
     }
-    if (stored && BUILT_IN_THEMES.includes(stored as BuiltInTheme)) {
-      return stored as BuiltInTheme;
-    }
+    return resolved;
   } catch {
     // localStorage unavailable
+    return "dark";
   }
-  return "dark";
 }
 
 // ---- Provider ----

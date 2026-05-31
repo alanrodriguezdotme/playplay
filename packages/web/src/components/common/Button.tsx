@@ -62,7 +62,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     {
       variant = "primary",
       size = "md",
-      rounded = "none",
+      rounded = "md",
       fullWidth = false,
       active = false,
       leftIcon,
@@ -74,10 +74,10 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     },
     ref,
   ) {
-    // `depth` is carried automatically and gated by the active theme
-    // (invisible while --theme-depth is 0).
+    // `depth` + `noise-overlay` are carried automatically and gated by
+    // the active theme (invisible while --theme-depth / --theme-noise are 0).
     const base =
-      "inline-flex items-center justify-center gap-1.5 depth transition-colors disabled:cursor-not-allowed";
+      "inline-flex items-center justify-center gap-1.5 depth noise-overlay transition-colors disabled:cursor-not-allowed";
     const variantCls =
       active && activeClasses[variant]
         ? activeClasses[variant]

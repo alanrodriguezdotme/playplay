@@ -25,7 +25,7 @@ export const fieldSizeClasses: Record<FieldSize, string> = {
  * so the active theme alone decides whether fields look embossed).
  */
 export const fieldBaseClasses =
-  "w-full border-theme border-border rounded-field depth text-on-surface placeholder:text-on-surface-muted focus:border-border-focus focus:outline-none focus:ring-2 focus:ring-ring";
+  "w-full border-theme border-border rounded-field depth text-on-surface placeholder:text-on-surface-muted/50 focus:border-border-focus focus:outline-none focus:ring-2 focus:ring-ring";
 
 interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   tone?: FieldTone;
