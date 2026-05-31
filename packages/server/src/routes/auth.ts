@@ -10,6 +10,29 @@ import { getDefaultVenue } from "../lib/venue.js";
 
 const router: Router = Router();
 
+// Registration limiters: a generous per-IP backstop (a whole venue shares one
+// network address) plus a tight per-device cap — the latter is what the
+// user-facing "too many registrations from this device" message refers to.
+const registerLimiters = [
+  rateLimit({
+    namespace: "register-ip",
+    max: DEFAULTS.RATE_LIMIT_REGISTER_PER_IP,
+    message: "Too many registrations from this network. Try again later.",
+  }),
+  rateLimit({
+    namespace: "register-device",
+    max: DEFAULTS.RATE_LIMIT_REGISTER_PER_DEVICE,
+    keyBy: (req) => (typeof req.body?.deviceId === "string" ? req.body.deviceId : undefined),
+    message: "Too many registrations from this device. Try again later.",
+  }),
+];
+
+const adminLoginLimiter = rateLimit({
+  namespace: "admin-login-ip",
+  max: DEFAULTS.RATE_LIMIT_ADMIN_LOGIN_PER_IP,
+  message: "Too many login attempts. Try again later.",
+});
+
 function toUserProfile(user: {
   id: string;
   phone: string | null;
@@ -35,7 +58,7 @@ function toUserProfile(user: {
 // ---- Device Auth ----
 
 // POST /api/auth/register — new device registration
-router.post("/register", rateLimit(), async (req, res) => {
+router.post("/register", ...registerLimiters, async (req, res) => {
   const { deviceId, displayName, avatarEmoji } = req.body;
 
   if (!deviceId || !displayName || !avatarEmoji) {
@@ -217,7 +240,7 @@ router.post("/update-profile", authenticate, async (req, res) => {
 // ---- Admin Login ----
 
 // POST /api/auth/admin-login
-router.post("/admin-login", rateLimit(), async (req, res) => {
+router.post("/admin-login", adminLoginLimiter, async (req, res) => {
   const { email, password } = req.body;
 
   if (!email || !password) {

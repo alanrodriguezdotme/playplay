@@ -54,7 +54,7 @@ export function QueueView() {
           </Button>
         </div>
       ) : (
-        <div className="mt-2 divide-y divide-border">
+        <div className="mt-2 divide-y divide-border pb-16">
           {queue.map((entry, i) => (
             <QueueEntryCard
               key={entry.id}

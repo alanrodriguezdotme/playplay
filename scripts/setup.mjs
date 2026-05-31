@@ -118,7 +118,14 @@ function writeEnvFile({ port, musicLibraryPath }) {
 function makeLaunchersExecutable() {
   if (process.platform === "win32") return;
   if (!existsSync(LAUNCHERS_DIR)) return;
-  for (const f of ["setup.command", "start.command", "setup.sh", "start.sh"]) {
+  for (const f of [
+    "setup.command",
+    "start.command",
+    "reset-password.command",
+    "setup.sh",
+    "start.sh",
+    "reset-password.sh",
+  ]) {
     const p = join(LAUNCHERS_DIR, f);
     if (existsSync(p)) {
       try { chmodSync(p, 0o755); } catch { /* ignore */ }

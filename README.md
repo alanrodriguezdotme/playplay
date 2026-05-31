@@ -92,11 +92,15 @@ After the first wizard run you have two equivalent ways to start the venue:
 
 - **Terminal:** `pnpm start`
 - **Double-click launchers** in [`scripts/launchers/`](scripts/launchers/):
-  - macOS — `setup.command`, `start.command` (right-click → Open the very first time to bypass Gatekeeper)
-  - Windows — `setup.bat`, `start.bat`
-  - Linux — `setup.sh`, `start.sh`
+  - macOS — `setup.command`, `start.command`, `reset-password.command` (right-click → Open the very first time to bypass Gatekeeper)
+  - Windows — `setup.bat`, `start.bat`, `reset-password.bat`
+  - Linux — `setup.sh`, `start.sh`, `reset-password.sh`
 
-`start.*` opens the admin page in your default browser shortly after the server is up. `setup.*` re-runs the wizard.
+`start.*` opens the admin page in your default browser shortly after the server is up. `setup.*` re-runs the wizard. `reset-password.*` resets the admin login (see below).
+
+### Forgot the admin password?
+
+Run `pnpm reset-password` (or double-click the `reset-password` launcher) on the machine hosting PlayPlay. It shows the current admin login email, then lets you set a new email and password — nothing else is touched (songs, queue history, and Spotify connection are preserved). There's no email-based reset by design: being able to run this on the server box is what authorizes the reset.
 
 To share the patron link, scan the QR shown in the terminal at startup, or copy any of the printed LAN URLs.
 
@@ -185,7 +189,7 @@ pnpm setup
 - **Port already in use** — re-run `pnpm setup --reconfigure` and pick a different port, or edit `PORT=` in [`packages/server/.env`](packages/server/.env) and restart.
 - **Patrons can't reach the URL** — confirm everyone is on the same Wi-Fi (no AP/guest isolation). On Windows, allow `node.exe` through Windows Defender Firewall (the prompt appears the first time the server starts) and make sure the Wi-Fi profile is set to **Private** (not Public).
 - **macOS Gatekeeper blocks `.command`** — right-click the file in Finder → **Open** the very first time. Subsequent double-clicks work normally.
-- **Forgot the admin password** — `pnpm setup --reconfigure` and pick a new password. Songs, queue history, and Spotify connection are preserved.
+- **Forgot the admin password** — `pnpm reset-password` (or the `reset-password` launcher) resets just the admin email + password without re-running the full wizard. Songs, queue history, and Spotify connection are preserved.
 - **Spotify "Connection failed" / 403 from `getMe`** — the Spotify account isn't on the app's allowlist. Add it under **Spotify Dashboard → your app → User Management** (see [Step 2 above](#step-2--add-allowed-spotify-users-important)).
 - **Spotify "Premium is required for playback"** — the connected account isn't Premium. Connect a Premium account (or upgrade), then click **Connect Spotify** again.
 - **Spotify "Invalid redirect URI"** — the Redirect URI on your Spotify app must be exactly `https://spotify-relay.vercel.app` (no trailing slash, no extra path). Or use your self-hosted relay URL if you set one.
