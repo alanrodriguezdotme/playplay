@@ -19,6 +19,7 @@ import { useSpotifyConnect } from "../../hooks/useSpotifyConnect";
 import { UserBadge } from "../../components/common/UserBadge";
 import { ConfirmDialog } from "../../components/common/ConfirmDialog";
 import { Card } from "../../components/common/Card";
+import { Button } from "../../components/common/Button";
 
 function getDeviceHint(): string {
   const ua = navigator.userAgent;
@@ -644,12 +645,9 @@ export function AdminAudioPlayer({
                 </span>
               )}
             </div>
-            <button
-              onClick={handleClaimClick}
-              className="bg-primary px-3 py-1.5 text-xs font-medium text-on-primary hover:bg-primary-hover"
-            >
+            <Button variant="primary" size="sm" onClick={handleClaimClick}>
               Play Audio Here
-            </button>
+            </Button>
           </div>
         )}
       </div>

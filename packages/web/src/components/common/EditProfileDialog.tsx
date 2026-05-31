@@ -99,13 +99,12 @@ export function EditProfileDialog({ open, onClose }: EditProfileDialogProps) {
           <Button
             type="button"
             variant="secondary"
-            rounded="none"
             onClick={onClose}
             disabled={saving}
           >
             Cancel
           </Button>
-          <Button type="submit" rounded="none" disabled={disabled}>
+          <Button type="submit" disabled={disabled}>
             {saving ? "Saving..." : "Save"}
           </Button>
         </div>

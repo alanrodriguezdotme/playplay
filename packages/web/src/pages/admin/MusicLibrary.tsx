@@ -264,7 +264,6 @@ export function MusicLibrary() {
               <Button
                 key={f}
                 variant="ghost"
-                rounded="none"
                 active={filter === f}
                 onClick={() => setFilter(f)}
                 className="p-4 capitalize"

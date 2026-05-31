@@ -137,7 +137,8 @@
               border, border-focus, success, destructive, warning,
               ring, overlay
      Type     font-family, font-accent, tracking, tracking-accent,
-              leading, leading-accent, weight-accent, weight-body
+              leading, leading-accent, weight-accent, weight-body,
+              font-adjust, font-adjust-accent (x-height normalization)
      Shape    radius-box, radius-field, radius-selector, border-width
      Effects  depth (0–1), noise (0–1)
    ============================================================ */
@@ -176,6 +177,12 @@
   --theme-font-accent: "Space Grotesk", sans-serif;
   --theme-tracking-accent: -0.03em;
   --theme-weight-accent: 600;
+
+  /* Optical size normalization (font-size-adjust). `none` = natural size.
+     Set a number (~0.5) per theme to pin x-height; raise to enlarge a
+     small-feeling font, lower to shrink a large one. */
+  --theme-font-adjust: none;
+  --theme-font-adjust-accent: none;
 
   /* Shape / border — defaults approximate the current flat look.
      Override per-theme to change corner radius & border weight. */
@@ -308,9 +315,9 @@
   --theme-tracking-accent: 0.02em;
 
   /* Shape + effects (DaisyUI halloween) */
-  --theme-radius-box: 1rem;
-  --theme-radius-field: 0.5rem;
-  --theme-radius-selector: 1rem;
+  --theme-radius-box: 0.3rem;
+  --theme-radius-field: 0.3rem;
+  --theme-radius-selector: 0.3rem;
   --theme-border-width: 1px;
   --theme-depth: 1;
   --theme-noise: 0;
@@ -446,9 +453,11 @@
   --theme-leading-accent: 1.1;
 
   /* Glossy Y2K chrome — round corners, strong depth */
-  --theme-radius-box: 1rem;
+  --theme-radius-box: 0.75rem;
   --theme-radius-field: 0.75rem;
-  --theme-depth: 0.65;
+  --theme-radius-selector: 0.75rem;
+  --theme-border-width: 2px
+  --theme-depth: 0;
 }
 
 /* ============================================================
@@ -551,11 +560,11 @@
   --theme-surface-alt: oklch(20.219% 0.004 308.229);
   --theme-surface-raised: oklch(23.219% 0.004 308.229);
 
-  --theme-on-surface: oklch(75.687% 0.123 76.89);
-  --theme-on-surface-muted: color-mix(in oklch, var(--theme-on-surface) 60%, var(--theme-surface));
+  --theme-on-surface: var(--theme-primary);
+  --theme-on-surface-muted: color-mix(in oklch, var(--theme-on-surface) 70%, var(--theme-surface));
   --theme-on-surface-subtle: color-mix(in oklch, var(--theme-on-surface) 38%, var(--theme-surface));
 
-  --theme-primary: oklch(85% 0.14 88);
+  --theme-primary: oklch(90.886% 0.17874 99.532);
   --theme-primary-hover: color-mix(in oklch, var(--theme-primary) 88%, var(--theme-on-surface));
   --theme-on-primary: oklch(20% 0.03 80);
 
@@ -573,19 +582,21 @@
   --theme-ring: color-mix(in oklch, var(--theme-primary) 50%, transparent);
   --theme-overlay: oklch(0% 0 0 / 0.7);
 
-  --theme-font-family: "Inter", sans-serif;
+  --theme-font-family: "Montserrat", sans-serif;
   --theme-font-accent: "Bebas Neue", sans-serif;
+  --theme-font-adjust: 0.5;
+  --theme-font-adjust-accent: 0.73;
   --theme-tracking-accent: 0em;
   --theme-leading-accent: 0.90;
   --theme-weight-accent: 400;
 
   /* Shape + effects (DaisyUI luxury) */
-  --theme-radius-box: 1rem;
-  --theme-radius-field: 0.5rem;
-  --theme-radius-selector: 1rem;
+  --theme-radius-box: 0;
+  --theme-radius-field: 0;
+  --theme-radius-selector: 0;
   --theme-border-width: 1px;
-  --theme-depth: 1;
-  --theme-noise: 0;
+  --theme-depth: 0;
+  --theme-noise: 1;
 }
 
 /* ============================================================
@@ -701,7 +712,7 @@
   --theme-secondary-hover: color-mix(in oklch, var(--theme-secondary) 88%, var(--theme-on-surface));
   --theme-on-secondary: oklch(100% 0 0);
 
-  --theme-border: color-mix(in oklch, var(--theme-on-surface) 20%, var(--theme-surface));
+  --theme-border: color-mix(in oklch, var(--theme-on-surface-subtle) 60%, var(--theme-surface));
   --theme-border-focus: var(--theme-primary);
 
   --theme-success: oklch(51.975% 0.176 142.495);
@@ -713,15 +724,17 @@
 
   --theme-font-family: "Cormorant Garamond", serif;
   --theme-font-accent: "Grenze", system-ui;
+  --theme-font-adjust: 0.44;
+  --theme-font-adjust-accent: 0.6;
   --theme-tracking-accent: 0.02em;
   --theme-weight-accent: 400;
 
   /* Shape + effects (DaisyUI black — zero radius) */
-  --theme-radius-box: 0;
-  --theme-radius-field: 0;
-  --theme-radius-selector: 0;
+  --theme-radius-box: 1rem;
+  --theme-radius-field: 1rem;
+  --theme-radius-selector: 1rem;
   --theme-border-width: 1px;
-  --theme-depth: 0;
+  --theme-depth: 1;
   --theme-noise: 0;
 }
 
@@ -737,6 +750,10 @@
     letter-spacing: var(--theme-tracking);
     line-height: var(--theme-leading);
     font-weight: var(--theme-weight-body);
+    /* Optical size normalization: pins x-height so fonts that are
+       smaller/larger "in nature" render at a consistent apparent size.
+       `none` = the font's natural size. */
+    font-size-adjust: var(--theme-font-adjust);
   }
 
   /* Accent typography — used by `font-family-accent` utility on titles
@@ -746,6 +763,7 @@
     letter-spacing: var(--theme-tracking-accent);
     line-height: var(--theme-leading-accent);
     font-weight: var(--theme-weight-accent);
+    font-size-adjust: var(--theme-font-adjust-accent);
   }
 }
 

@@ -80,7 +80,7 @@ export function EmojiAvatarPicker({ value, onChange }: EmojiAvatarPickerProps) {
             </div>
           )}
 
-          <div className="grid max-h-64 grid-cols-8 gap-1 overflow-y-auto">
+          <div className="grid max-h-64 grid-cols-7 gap-1 overflow-y-auto overflow-x-hidden">
             {visible.length === 0 ? (
               <div className="col-span-8 py-6 text-center text-xs text-on-surface-muted">
                 No matches

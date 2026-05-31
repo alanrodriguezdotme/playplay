@@ -249,7 +249,6 @@ export function Login({
             <Button
               type="submit"
               size="lg"
-              rounded="none"
               fullWidth
               disabled={
                 loading ||
@@ -294,7 +293,6 @@ export function Login({
             <Button
               type="submit"
               size="lg"
-              rounded="none"
               fullWidth
               disabled={loading || !email.trim() || !password}
             >

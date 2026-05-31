@@ -57,7 +57,7 @@ export function QueueEntryCard({
           <p className="truncate text-sm text-on-surface-muted font-semibold">
             {entry.song.artist}
           </p>
-          <div className="text-sm items-center gap-1.5 mt-0.5 text-on-surface-muted">
+          <div className="text-sm items-center gap-1.5 mt-0.5 text-on-surface-subtle">
             {entry.addedBy ? <UserBadge user={entry.addedBy} /> : null}
           </div>
         </div>
