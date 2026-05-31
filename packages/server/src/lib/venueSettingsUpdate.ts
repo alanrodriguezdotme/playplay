@@ -1,3 +1,4 @@
+import { isBuiltInTheme } from "@playplay/shared";
 import type {
   AdminVenueSettingsUpdateBody,
   DefaultPlaylistConfig,
@@ -106,8 +107,7 @@ export function buildMergedVenueSettings(
     merged.displayShowHeader = body.displayShowHeader;
   }
   if (body.displayTheme !== undefined) {
-    const validThemes = ["dark", "light", "midnight", "sunset", "synthwave", "country", "disco", "punk", "pop", "hiphop"];
-    if (typeof body.displayTheme !== "string" || !validThemes.includes(body.displayTheme)) {
+    if (!isBuiltInTheme(body.displayTheme)) {
       return fail("Invalid displayTheme");
     }
     merged.displayTheme = body.displayTheme;

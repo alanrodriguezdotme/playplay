@@ -65,7 +65,7 @@ export function HistoryView() {
           return (
             <div key={entry.id} className="flex items-center gap-4 px-4 py-4">
               <div className="min-w-0 flex-1 flex flex-col gap-1">
-                <p className="truncate text-md text-on-surface font-family-accent">
+                <p className="truncate text-lg text-on-surface font-family-accent">
                   {entry.song.title}
                 </p>
                 <p className="truncate text-sm text-on-surface-muted">

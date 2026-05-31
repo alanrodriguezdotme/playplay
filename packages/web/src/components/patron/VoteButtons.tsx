@@ -17,7 +17,7 @@ export function VoteButtons({
 }: VoteButtonsProps) {
   const isLarge = size === "lg";
   const iconSize = isLarge ? "h-6 w-6" : "h-4 w-4";
-  const btnSize = isLarge ? "h-11 w-11" : "h-8 w-8";
+  const btnSize = isLarge ? "h-8 w-8" : "h-6 w-6";
   const textSize = isLarge ? "text-lg" : "text-md";
 
   return (

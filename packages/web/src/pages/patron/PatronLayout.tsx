@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocation, Outlet, Link } from "react-router";
 import { Music, Search, Clock, Sun } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -34,6 +34,19 @@ function TopBar({ onEditProfile }: { onEditProfile: () => void }) {
   const { theme, setTheme } = useTheme();
   const { venue } = useVenue();
   const [showThemes, setShowThemes] = useState(false);
+  const themeMenuRef = useRef<HTMLDivElement>(null);
+
+  // Dismiss the theme menu when clicking outside it.
+  useEffect(() => {
+    if (!showThemes) return;
+    function handleClick(e: MouseEvent) {
+      if (themeMenuRef.current && !themeMenuRef.current.contains(e.target as Node)) {
+        setShowThemes(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClick);
+    return () => document.removeEventListener("mousedown", handleClick);
+  }, [showThemes]);
 
   return (
     <header className="sticky top-0 z-40 bg-surface/95 backdrop-blur border-b border-border">
@@ -54,11 +67,10 @@ function TopBar({ onEditProfile }: { onEditProfile: () => void }) {
           </button>
         </div>
         <div className="flex items-center gap-2">
-          <div className="relative">
+          <div className="relative" ref={themeMenuRef}>
             <Button
               variant="secondary"
               size="icon"
-              rounded="none"
               onClick={() => setShowThemes(!showThemes)}
               aria-label="Change theme"
             >
@@ -71,12 +83,8 @@ function TopBar({ onEditProfile }: { onEditProfile: () => void }) {
                     key={t}
                     variant="ghost"
                     size="md"
-                    rounded="none"
                     active={theme === t}
-                    onClick={() => {
-                      setTheme(t);
-                      setShowThemes(false);
-                    }}
+                    onClick={() => setTheme(t)}
                     className={`whitespace-nowrap px-3 py-1.5 text-xs font-medium transition-colors ${
                       theme === t
                         ? "bg-primary text-on-primary"

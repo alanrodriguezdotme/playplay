@@ -63,7 +63,85 @@
   --leading-theme: var(--theme-leading);
   --leading-accent: var(--theme-leading-accent);
   --font-weight-accent: var(--theme-weight-accent);
+
+  /* Shape — three-tier radius taxonomy (values copy 1:1 from the
+     DaisyUI theme generator). Generates rounded-box / rounded-field /
+     rounded-selector utilities. */
+  --radius-box: var(--theme-radius-box); /* cards, modals, containers */
+  --radius-field: var(--theme-radius-field); /* buttons, inputs, selects */
+  --radius-selector: var(--theme-radius-selector); /* toggles, badges, radios */
 }
+
+/* ============================================================
+   SHAPE / EFFECT UTILITIES
+   Themeable border width + the two non-color theme effects
+   (depth, noise). All driven by per-theme --theme-* vars, so a
+   theme — or a per-venue override — fully controls the look.
+   ============================================================ */
+
+/* Themeable border WIDTH (pair with a border-color utility like
+   `border-border`). Defined as a utility to avoid colliding with
+   Tailwind's border-color namespace. */
+@utility border-theme {
+  border-width: var(--theme-border-width);
+}
+
+/* Tactile / embossed look. Each shadow layer is scaled by
+   --theme-depth so a value of 0 disables it cleanly. */
+@utility depth {
+  box-shadow:
+    inset 0 1px 0
+      color-mix(in oklch, white calc(var(--theme-depth) * 14%), transparent),
+    inset 0 -1px 0
+      color-mix(in oklch, black calc(var(--theme-depth) * 14%), transparent),
+    0 1px 2px
+      color-mix(in oklch, black calc(var(--theme-depth) * 10%), transparent);
+}
+
+/* Faint grain texture. A cached inline-SVG fractalNoise overlay (no
+   network cost), opacity scaled by --theme-noise. Host gets relative
+   positioning + clipping so the overlay matches its rounded corners. */
+@utility noise-overlay {
+  position: relative;
+  overflow: hidden;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    mix-blend-mode: overlay;
+    opacity: calc(var(--theme-noise) * 0.4);
+    background-size: 160px 160px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+}
+
+/* ============================================================
+   AUTHORING A THEME
+   A theme is one `[data-theme="name"]` block setting the
+   `--theme-*` vars below. To add one:
+     1. Copy the :root block, rename the selector, fill in values.
+        (Color values copy 1:1 from the DaisyUI theme generator.)
+     2. Register the name in BUILT_IN_THEMES / THEME_LABELS and add
+        a Google-font URL in ThemeContext.tsx.
+   Per-venue overrides set the same `--theme-*` keys at runtime via
+   ThemeContext.applyOverrides — any token here is overridable.
+
+   Token contract:
+     Color    surface, surface-alt, surface-raised,
+              on-surface, on-surface-muted, on-surface-subtle,
+              primary, primary-hover, on-primary,
+              secondary, secondary-hover, on-secondary,
+              border, border-focus, success, destructive, warning,
+              ring, overlay
+     Type     font-family, font-accent, tracking, tracking-accent,
+              leading, leading-accent, weight-accent, weight-body,
+              font-adjust, font-adjust-accent (x-height normalization)
+     Shape    radius-box, radius-field, radius-selector, border-width
+     Effects  depth (0–1), noise (0–1)
+   ============================================================ */
 
 /* ============================================================
    DEFAULT THEME — Dark (applied when no data-theme is set)
@@ -99,6 +177,23 @@
   --theme-font-accent: "Space Grotesk", sans-serif;
   --theme-tracking-accent: -0.03em;
   --theme-weight-accent: 600;
+
+  /* Optical size normalization (font-size-adjust). `none` = natural size.
+     Set a number (~0.5) per theme to pin x-height; raise to enlarge a
+     small-feeling font, lower to shrink a large one. */
+  --theme-font-adjust: none;
+  --theme-font-adjust-accent: none;
+
+  /* Shape / border — defaults approximate the current flat look.
+     Override per-theme to change corner radius & border weight. */
+  --theme-radius-box: 0.5rem;
+  --theme-radius-field: 0.375rem;
+  --theme-radius-selector: 9999px;
+  --theme-border-width: 1px;
+
+  /* Effects — off by default; each theme dials these up (0–1). */
+  --theme-depth: 0;
+  --theme-noise: 0;
 }
 
 /* ============================================================
@@ -142,36 +237,44 @@
    Deep blues, neon cyan accent — lively nightclub feel
    ============================================================ */
 [data-theme="midnight"] {
-  --theme-surface: #070b14;
-  --theme-surface-alt: #0d1424;
-  --theme-surface-raised: #151e34;
+  --theme-surface: oklch(20.768% 0.039 265.754);
+  --theme-surface-alt: oklch(19.314% 0.037 265.754);
+  --theme-surface-raised: oklch(17.86% 0.034 265.754);
 
-  --theme-on-surface: #e0e8ff;
-  --theme-on-surface-muted: #6880a8;
-  --theme-on-surface-subtle: #405070;
+  --theme-on-surface: oklch(84.153% 0.007 265.754);
+  --theme-on-surface-muted: color-mix(in oklch, var(--theme-on-surface) 60%, var(--theme-surface));
+  --theme-on-surface-subtle: color-mix(in oklch, var(--theme-on-surface) 38%, var(--theme-surface));
 
-  --theme-primary: #06b6d4;
-  --theme-primary-hover: #22d3ee;
-  --theme-on-primary: #050d14;
+  --theme-primary: oklch(75.351% 0.138 232.661);
+  --theme-primary-hover: color-mix(in oklch, var(--theme-primary) 88%, var(--theme-on-surface));
+  --theme-on-primary: oklch(15.07% 0.027 232.661);
 
-  --theme-secondary: #3b82f6;
-  --theme-secondary-hover: #60a5fa;
-  --theme-on-secondary: #ffffff;
+  --theme-secondary: oklch(68.011% 0.158 276.934);
+  --theme-secondary-hover: color-mix(in oklch, var(--theme-secondary) 88%, var(--theme-on-surface));
+  --theme-on-secondary: oklch(13.602% 0.031 276.934);
 
-  --theme-border: #1e2d4a;
-  --theme-border-focus: #06b6d4;
+  --theme-border: color-mix(in oklch, var(--theme-on-surface) 20%, var(--theme-surface));
+  --theme-border-focus: var(--theme-primary);
 
-  --theme-success: #34d399;
-  --theme-destructive: #f87171;
-  --theme-warning: #fbbf24;
+  --theme-success: oklch(78.452% 0.132 181.911);
+  --theme-destructive: oklch(71.785% 0.17 13.118);
+  --theme-warning: oklch(83.242% 0.139 82.95);
 
-  --theme-ring: #06b6d480;
-  --theme-overlay: #00000090;
+  --theme-ring: color-mix(in oklch, var(--theme-primary) 50%, transparent);
+  --theme-overlay: oklch(0% 0 0 / 0.7);
 
   --theme-font-family: "IBM Plex Mono", monospace;
   --theme-font-accent: "Din", sans-serif;
   --theme-tracking-accent: 0;
   --theme-font-weight-accent: 600;
+
+  /* Shape + effects (DaisyUI night) */
+  --theme-radius-box: 1rem;
+  --theme-radius-field: 0.5rem;
+  --theme-radius-selector: 1rem;
+  --theme-border-width: 1px;
+  --theme-depth: 0;
+  --theme-noise: 0;
 }
 
 /* ============================================================
@@ -179,36 +282,45 @@
    Warm oranges and ambers — cozy bar atmosphere
    ============================================================ */
 [data-theme="sunset"] {
-  --theme-surface: #120c08;
-  --theme-surface-alt: #1a1210;
-  --theme-surface-raised: #261c16;
+  /* warm brown ramp (raised is lighter for elevation) */
+  --theme-surface: oklch(22% 0.04 55);
+  --theme-surface-alt: oklch(17% 0.035 52);
+  --theme-surface-raised: oklch(28% 0.045 58);
 
-  --theme-on-surface: #fff0e0;
-  --theme-on-surface-muted: #a08060;
-  --theme-on-surface-subtle: #6e5840;
+  --theme-on-surface: oklch(84.955% 0 0);
+  --theme-on-surface-muted: color-mix(in oklch, var(--theme-on-surface) 60%, var(--theme-surface));
+  --theme-on-surface-subtle: color-mix(in oklch, var(--theme-on-surface) 38%, var(--theme-surface));
 
-  --theme-primary: #f97316;
-  --theme-primary-hover: #fb923c;
-  --theme-on-primary: #1a0800;
+  --theme-primary: oklch(77.48% 0.204 60.62);
+  --theme-primary-hover: color-mix(in oklch, var(--theme-primary) 88%, var(--theme-on-surface));
+  --theme-on-primary: oklch(19.693% 0.004 196.779);
 
-  --theme-secondary: #eab308;
-  --theme-secondary-hover: #facc15;
-  --theme-on-secondary: #1a1000;
+  --theme-secondary: oklch(45.98% 0.248 305.03);
+  --theme-secondary-hover: color-mix(in oklch, var(--theme-secondary) 88%, var(--theme-on-surface));
+  --theme-on-secondary: oklch(89.196% 0.049 305.03);
 
-  --theme-border: #3a2818;
-  --theme-border-focus: #f97316;
+  --theme-border: color-mix(in oklch, var(--theme-on-surface) 20%, var(--theme-surface));
+  --theme-border-focus: var(--theme-primary);
 
-  --theme-success: #4ade80;
-  --theme-destructive: #f87171;
-  --theme-warning: #fbbf24;
+  --theme-success: oklch(62.705% 0.169 149.213);
+  --theme-destructive: oklch(65.72% 0.199 27.33);
+  --theme-warning: oklch(66.584% 0.157 58.318);
 
-  --theme-ring: #f9731680;
-  --theme-overlay: #00000090;
+  --theme-ring: color-mix(in oklch, var(--theme-primary) 50%, transparent);
+  --theme-overlay: oklch(0% 0 0 / 0.7);
 
   --theme-font-family: "Open Sans", sans-serif;
   --theme-font-accent: "Playfair Display", serif;
   --theme-leading-accent: 1.05;
   --theme-tracking-accent: 0.02em;
+
+  /* Shape + effects (DaisyUI halloween) */
+  --theme-radius-box: 0.3rem;
+  --theme-radius-field: 0.3rem;
+  --theme-radius-selector: 0.3rem;
+  --theme-border-width: 1px;
+  --theme-depth: 1;
+  --theme-noise: 0;
 }
 
 /* ============================================================
@@ -216,37 +328,45 @@
    Hot pink/magenta — energetic, electronic music vibe
    ============================================================ */
 [data-theme="synthwave"] {
-  --theme-surface: #0a0010;
-  --theme-surface-alt: #110018;
-  --theme-surface-raised: #1c0028;
+  --theme-surface: oklch(15% 0.09 281.288);
+  --theme-surface-alt: oklch(20% 0.09 281.288);
+  --theme-surface-raised: oklch(25% 0.09 281.288);
 
-  --theme-on-surface: #f5e0ff;
-  --theme-on-surface-muted: #9060b0;
-  --theme-on-surface-subtle: #604078;
+  --theme-on-surface: oklch(78% 0.115 274.713);
+  --theme-on-surface-muted: color-mix(in oklch, var(--theme-on-surface) 60%, var(--theme-surface));
+  --theme-on-surface-subtle: color-mix(in oklch, var(--theme-on-surface) 38%, var(--theme-surface));
 
-  --theme-primary: #ec4899;
-  --theme-primary-hover: #f472b6;
-  --theme-on-primary: #ffffff;
+  --theme-primary: oklch(71% 0.202 349.761);
+  --theme-primary-hover: color-mix(in oklch, var(--theme-primary) 88%, var(--theme-on-surface));
+  --theme-on-primary: oklch(28% 0.109 3.907);
 
-  --theme-secondary: #a855f7;
-  --theme-secondary-hover: #c084fc;
-  --theme-on-secondary: #ffffff;
+  --theme-secondary: oklch(82% 0.111 230.318);
+  --theme-secondary-hover: color-mix(in oklch, var(--theme-secondary) 88%, var(--theme-on-surface));
+  --theme-on-secondary: oklch(29% 0.066 243.157);
 
-  --theme-border: #3a1050;
-  --theme-border-focus: #ec4899;
+  --theme-border: color-mix(in oklch, var(--theme-on-surface) 20%, var(--theme-surface));
+  --theme-border-focus: var(--theme-primary);
 
-  --theme-success: #4ade80;
-  --theme-destructive: #ff4444;
-  --theme-warning: #fbbf24;
+  --theme-success: oklch(77% 0.152 181.912);
+  --theme-destructive: oklch(73.7% 0.121 32.639);
+  --theme-warning: oklch(90% 0.182 98.111);
 
-  --theme-ring: #ec489980;
-  --theme-overlay: #00000090;
+  --theme-ring: color-mix(in oklch, var(--theme-primary) 50%, transparent);
+  --theme-overlay: oklch(0% 0 0 / 0.7);
 
   --theme-font-family: "Share Tech Mono", monospace;
   --theme-font-accent: "Electrolize", sans-serif;
   --theme-tracking: -0.02em;
   --theme-tracking-accent: 0.02em;
   --theme-leading-accent: 1.15;
+
+  /* Shape + effects (DaisyUI synthwave) */
+  --theme-radius-box: 1rem;
+  --theme-radius-field: 0.5rem;
+  --theme-radius-selector: 1rem;
+  --theme-border-width: 1px;
+  --theme-depth: 0;
+  --theme-noise: 0;
 }
 
 /* ============================================================
@@ -254,36 +374,46 @@
    Honky-tonk denim, cream, saddle brown
    ============================================================ */
 [data-theme="country"] {
-  --theme-surface: #f5ecd9;
-  --theme-surface-alt: #ebe0c4;
-  --theme-surface-raised: #ffffff;
+  /* surfaces reversed: darkest cream is the main background */
+  --theme-surface: oklch(84.133% 0.065 90.856);
+  --theme-surface-alt: oklch(88.272% 0.049 91.774);
+  --theme-surface-raised: oklch(91.637% 0.034 90.515);
 
-  --theme-on-surface: #2a1c10;
-  --theme-on-surface-muted: #6e553a;
-  --theme-on-surface-subtle: #9e8868;
+  --theme-on-surface: oklch(41% 0.112 45.904);
+  --theme-on-surface-muted: color-mix(in oklch, var(--theme-on-surface) 60%, var(--theme-surface));
+  --theme-on-surface-subtle: color-mix(in oklch, var(--theme-on-surface) 38%, var(--theme-surface));
 
-  --theme-primary: #2a4a7f;
-  --theme-primary-hover: #3a5e9a;
-  --theme-on-primary: #fff8ea;
+  /* orange accent as primary (was the pink/red) */
+  --theme-primary: oklch(68% 0.162 75.834);
+  --theme-primary-hover: color-mix(in oklch, var(--theme-primary) 88%, var(--theme-on-surface));
+  --theme-on-primary: oklch(41% 0.112 45.904);
 
-  --theme-secondary: #8a4b2a;
-  --theme-secondary-hover: #a55e3a;
-  --theme-on-secondary: #fff8ea;
+  --theme-secondary: oklch(92% 0.084 155.995);
+  --theme-secondary-hover: color-mix(in oklch, var(--theme-secondary) 88%, var(--theme-on-surface));
+  --theme-on-secondary: oklch(44% 0.119 151.328);
 
-  --theme-border: #d6c39a;
-  --theme-border-focus: #2a4a7f;
+  --theme-border: color-mix(in oklch, var(--theme-on-surface) 20%, var(--theme-surface));
+  --theme-border-focus: var(--theme-primary);
 
-  --theme-success: #3f7d44;
-  --theme-destructive: #b03030;
-  --theme-warning: #c98a2b;
+  --theme-success: oklch(51% 0.096 186.391);
+  --theme-destructive: oklch(53% 0.2 27);
+  --theme-warning: oklch(64% 0.222 41.116);
 
-  --theme-ring: #2a4a7f80;
-  --theme-overlay: #2a1c1080;
+  --theme-ring: color-mix(in oklch, var(--theme-primary) 50%, transparent);
+  --theme-overlay: oklch(0% 0 0 / 0.7);
 
   --theme-font-family: "Inter", sans-serif;
   --theme-font-accent: "Bitter", serif;
   --theme-leading: 1.55;
   --theme-tracking-accent: 0.01em;
+
+  /* Shape + effects (DaisyUI retro) */
+  --theme-radius-box: 0.5rem;
+  --theme-radius-field: 0.25rem;
+  --theme-radius-selector: 0.25rem;
+  --theme-border-width: 1px;
+  --theme-depth: 0;
+  --theme-noise: 0;
 }
 
 /* ============================================================
@@ -321,6 +451,13 @@
   --theme-font-accent: "Audiowide", sans-serif;
   --theme-tracking-accent: 0.03em;
   --theme-leading-accent: 1.1;
+
+  /* Glossy Y2K chrome — round corners, strong depth */
+  --theme-radius-box: 0.75rem;
+  --theme-radius-field: 0.75rem;
+  --theme-radius-selector: 0.75rem;
+  --theme-border-width: 2px
+  --theme-depth: 0;
 }
 
 /* ============================================================
@@ -328,36 +465,44 @@
    DIY zine — black, safety red, off-white
    ============================================================ */
 [data-theme="punk"] {
-  --theme-surface: #0a0a0a;
-  --theme-surface-alt: #141414;
-  --theme-surface-raised: #1f1f1f;
+  --theme-surface: oklch(94.51% 0.179 104.32);
+  --theme-surface-alt: oklch(91.51% 0.179 104.32);
+  --theme-surface-raised: oklch(85.51% 0.179 104.32);
 
-  --theme-on-surface: #f4f0e6;
-  --theme-on-surface-muted: #b8b0a0;
-  --theme-on-surface-subtle: #807868;
+  --theme-on-surface: oklch(0% 0 0);
+  --theme-on-surface-muted: color-mix(in oklch, var(--theme-on-surface) 60%, var(--theme-surface));
+  --theme-on-surface-subtle: color-mix(in oklch, var(--theme-on-surface) 38%, var(--theme-surface));
 
-  --theme-primary: #e10600;
-  --theme-primary-hover: #ff2a1a;
-  --theme-on-primary: #ffffff;
+  --theme-primary: oklch(74.22% 0.209 6.35);
+  --theme-primary-hover: color-mix(in oklch, var(--theme-primary) 88%, var(--theme-on-surface));
+  --theme-on-primary: oklch(14.844% 0.041 6.35);
 
-  --theme-secondary: #f4f0e6;
-  --theme-secondary-hover: #ffffff;
-  --theme-on-secondary: #0a0a0a;
+  --theme-secondary: oklch(83.33% 0.184 204.72);
+  --theme-secondary-hover: color-mix(in oklch, var(--theme-secondary) 88%, var(--theme-on-surface));
+  --theme-on-secondary: oklch(16.666% 0.036 204.72);
 
-  --theme-border: #2a2a2a;
-  --theme-border-focus: #e10600;
+  --theme-border: color-mix(in oklch, var(--theme-on-surface) 20%, var(--theme-surface));
+  --theme-border-focus: var(--theme-primary);
 
-  --theme-success: #5fbf5f;
-  --theme-destructive: #ff2a1a;
-  --theme-warning: #ffb000;
+  --theme-success: oklch(64.8% 0.15 160);
+  --theme-destructive: oklch(71.76% 0.221 22.18);
+  --theme-warning: oklch(84.71% 0.199 83.87);
 
-  --theme-ring: #e1060080;
-  --theme-overlay: #000000aa;
+  --theme-ring: color-mix(in oklch, var(--theme-primary) 50%, transparent);
+  --theme-overlay: oklch(0% 0 0 / 0.7);
 
-  --theme-font-family: "Special Elite", monospace;
-  --theme-font-accent: "Rubik Spray Paint", sans-serif;
-  --theme-tracking-accent: 0.02em;
-  --theme-weight-accent: 400;
+  --theme-font-family: "Chakra Petch", sans-serif;
+  --theme-font-accent: "Orbitron", sans-serif;
+  --theme-tracking-accent: 0.04em;
+  --theme-weight-accent: 700;
+
+  /* Shape + effects (DaisyUI cyberpunk — zero radius) */
+  --theme-radius-box: 0;
+  --theme-radius-field: 0;
+  --theme-radius-selector: 0;
+  --theme-border-width: 1px;
+  --theme-depth: 0;
+  --theme-noise: 0;
 }
 
 /* ============================================================
@@ -365,37 +510,45 @@
    Bubblegum chart — bright pink, sky blue, sunshine yellow
    ============================================================ */
 [data-theme="pop"] {
-  --theme-surface: #fff5fb;
-  --theme-surface-alt: #ffe8f4;
-  --theme-surface-raised: #ffffff;
+  --theme-surface: oklch(97% 0.014 343.198);
+  --theme-surface-alt: oklch(94% 0.028 342.258);
+  --theme-surface-raised: oklch(89% 0.061 343.231);
 
-  --theme-on-surface: #1d1830;
-  --theme-on-surface-muted: #6f5f88;
-  --theme-on-surface-subtle: #a89bba;
+  --theme-on-surface: oklch(52% 0.223 3.958);
+  --theme-on-surface-muted: color-mix(in oklch, var(--theme-on-surface) 60%, var(--theme-surface));
+  --theme-on-surface-subtle: color-mix(in oklch, var(--theme-on-surface) 38%, var(--theme-surface));
 
-  --theme-primary: #ff3da6;
-  --theme-primary-hover: #ff6bbd;
-  --theme-on-primary: #ffffff;
+  --theme-primary: oklch(65% 0.241 354.308);
+  --theme-primary-hover: color-mix(in oklch, var(--theme-primary) 88%, var(--theme-on-surface));
+  --theme-on-primary: oklch(100% 0 0);
 
-  --theme-secondary: #38bdf8;
-  --theme-secondary-hover: #5fcdff;
-  --theme-on-secondary: #04243a;
+  --theme-secondary: oklch(62% 0.265 303.9);
+  --theme-secondary-hover: color-mix(in oklch, var(--theme-secondary) 88%, var(--theme-on-surface));
+  --theme-on-secondary: oklch(97% 0.014 308.299);
 
-  --theme-border: #f7c2dd;
-  --theme-border-focus: #ff3da6;
+  --theme-border: color-mix(in oklch, var(--theme-on-surface) 20%, var(--theme-surface));
+  --theme-border-focus: var(--theme-primary);
 
-  --theme-success: #34c759;
-  --theme-destructive: #ff4d6d;
-  --theme-warning: #f4c41a;
+  --theme-success: oklch(84% 0.143 164.978);
+  --theme-destructive: oklch(63% 0.237 25.331);
+  --theme-warning: oklch(75% 0.183 55.934);
 
-  --theme-ring: #ff3da680;
-  --theme-overlay: #1d183080;
+  --theme-ring: color-mix(in oklch, var(--theme-primary) 50%, transparent);
+  --theme-overlay: oklch(0% 0 0 / 0.7);
 
   --theme-font-family: "Poppins", sans-serif;
   --theme-font-accent: "Fredoka", sans-serif;
   --theme-tracking-accent: -0.01em;
   --theme-weight-accent: 800;
   --theme-tracking: -0.01em;
+
+  /* Shape + effects (DaisyUI valentine) */
+  --theme-radius-box: 1rem;
+  --theme-radius-field: 2rem;
+  --theme-radius-selector: 1rem;
+  --theme-border-width: 1px;
+  --theme-depth: 0;
+  --theme-noise: 0;
 }
 
 /* ============================================================
@@ -403,37 +556,186 @@
    Gold-chain street — matte black, gold, concrete grey
    ============================================================ */
 [data-theme="hiphop"] {
-  --theme-surface: #0c0c0c;
-  --theme-surface-alt: #161616;
-  --theme-surface-raised: #1f1f1f;
+  --theme-surface: oklch(14.076% 0.004 285.822);
+  --theme-surface-alt: oklch(20.219% 0.004 308.229);
+  --theme-surface-raised: oklch(23.219% 0.004 308.229);
 
-  --theme-on-surface: #f2efe6;
-  --theme-on-surface-muted: #a8a294;
-  --theme-on-surface-subtle: #6f6a5e;
+  --theme-on-surface: var(--theme-primary);
+  --theme-on-surface-muted: color-mix(in oklch, var(--theme-on-surface) 70%, var(--theme-surface));
+  --theme-on-surface-subtle: color-mix(in oklch, var(--theme-on-surface) 38%, var(--theme-surface));
 
-  --theme-primary: #d4af37;
-  --theme-primary-hover: #e6c34a;
-  --theme-on-primary: #14110a;
+  --theme-primary: oklch(90.886% 0.17874 99.532);
+  --theme-primary-hover: color-mix(in oklch, var(--theme-primary) 88%, var(--theme-on-surface));
+  --theme-on-primary: oklch(20% 0.03 80);
 
-  --theme-secondary: #6a6a6a;
-  --theme-secondary-hover: #8a8a8a;
-  --theme-on-secondary: #fafafa;
+  --theme-secondary: oklch(27.581% 0.064 261.069);
+  --theme-secondary-hover: color-mix(in oklch, var(--theme-secondary) 88%, var(--theme-on-surface));
+  --theme-on-secondary: oklch(85.516% 0.012 261.069);
 
-  --theme-border: #2a2620;
-  --theme-border-focus: #d4af37;
+  --theme-border: color-mix(in oklch, var(--theme-on-surface) 20%, var(--theme-surface));
+  --theme-border-focus: var(--theme-primary);
 
-  --theme-success: #5cb85c;
-  --theme-destructive: #d9534f;
-  --theme-warning: #d4af37;
+  --theme-success: oklch(78.119% 0.192 132.154);
+  --theme-destructive: oklch(71.753% 0.176 22.568);
+  --theme-warning: oklch(86.127% 0.136 102.891);
 
-  --theme-ring: #d4af3780;
-  --theme-overlay: #000000a0;
+  --theme-ring: color-mix(in oklch, var(--theme-primary) 50%, transparent);
+  --theme-overlay: oklch(0% 0 0 / 0.7);
 
-  --theme-font-family: "Inter", sans-serif;
+  --theme-font-family: "Montserrat", sans-serif;
   --theme-font-accent: "Bebas Neue", sans-serif;
+  --theme-font-adjust: 0.5;
+  --theme-font-adjust-accent: 0.73;
   --theme-tracking-accent: 0em;
   --theme-leading-accent: 0.90;
   --theme-weight-accent: 400;
+
+  /* Shape + effects (DaisyUI luxury) */
+  --theme-radius-box: 0;
+  --theme-radius-field: 0;
+  --theme-radius-selector: 0;
+  --theme-border-width: 1px;
+  --theme-depth: 0;
+  --theme-noise: 1;
+}
+
+/* ============================================================
+   BUILT-IN THEME: Blues (from DaisyUI "aqua")
+   Deep ocean blue, cyan primary, violet secondary
+   ============================================================ */
+[data-theme="blues"] {
+  /* surfaces swapped: deep blue is the main bg, brighter blue lifts highlights */
+  --theme-surface: oklch(22% 0.091 267.935);
+  --theme-surface-alt: oklch(28% 0.091 267.935);
+  --theme-surface-raised: oklch(37% 0.146 265.522);
+
+  --theme-on-surface: oklch(90% 0.058 230.902);
+  --theme-on-surface-muted: color-mix(in oklch, var(--theme-on-surface) 60%, var(--theme-surface));
+  --theme-on-surface-subtle: color-mix(in oklch, var(--theme-on-surface) 38%, var(--theme-surface));
+
+  --theme-primary: oklch(85.661% 0.144 198.645);
+  --theme-primary-hover: color-mix(in oklch, var(--theme-primary) 88%, var(--theme-on-surface));
+  --theme-on-primary: oklch(40.124% 0.068 197.603);
+
+  --theme-secondary: oklch(60.682% 0.108 309.782);
+  --theme-secondary-hover: color-mix(in oklch, var(--theme-secondary) 88%, var(--theme-on-surface));
+  --theme-on-secondary: oklch(96% 0.016 293.756);
+
+  --theme-border: color-mix(in oklch, var(--theme-on-surface) 20%, var(--theme-surface));
+  --theme-border-focus: var(--theme-primary);
+
+  --theme-success: oklch(62.705% 0.169 149.213);
+  --theme-destructive: oklch(73.95% 0.19 27.33);
+  --theme-warning: oklch(66.584% 0.157 58.318);
+
+  --theme-ring: color-mix(in oklch, var(--theme-primary) 50%, transparent);
+  --theme-overlay: oklch(0% 0 0 / 0.7);
+
+  --theme-font-family: "Inter", sans-serif;
+  --theme-font-accent: "DM Serif Display", serif;
+  --theme-tracking-accent: 0;
+
+  /* Shape + effects (DaisyUI aqua) */
+  --theme-radius-box: 1rem;
+  --theme-radius-field: 0.5rem;
+  --theme-radius-selector: 1rem;
+  --theme-border-width: 1px;
+  --theme-depth: 1;
+  --theme-noise: 0;
+}
+
+/* ============================================================
+   BUILT-IN THEME: Roots
+   Reggae — pure black base, Rasta green / gold / red trio
+   ============================================================ */
+[data-theme="roots"] {
+  --theme-surface: oklch(15% 0 0);
+  --theme-surface-alt: oklch(11% 0 0);
+  --theme-surface-raised: oklch(21% 0 0);
+
+  --theme-on-surface: var(--theme-destructive);
+  --theme-on-surface-muted: var(--theme-secondary);
+  --theme-on-surface-subtle: color-mix(in oklch, var(--theme-secondary) 60%, var(--theme-surface));
+
+  /* green primary (Rasta) */
+  --theme-primary: oklch(58% 0.18 148);
+  --theme-primary-hover: color-mix(in oklch, var(--theme-primary) 88%, var(--theme-on-surface));
+  --theme-on-primary: oklch(14% 0.03 148);
+
+  /* gold secondary */
+  --theme-secondary: oklch(83% 0.17 92);
+  --theme-secondary-hover: color-mix(in oklch, var(--theme-secondary) 88%, var(--theme-on-surface));
+  --theme-on-secondary: oklch(20% 0.05 90);
+
+  --theme-border: color-mix(in oklch, var(--theme-on-surface) 20%, var(--theme-surface));
+  --theme-border-focus: var(--theme-primary);
+
+  /* red rounds out the green/gold/red trio */
+  --theme-success: oklch(62% 0.16 150);
+  --theme-destructive: oklch(59.737% 0.22709 24.482);
+  --theme-warning: oklch(83% 0.17 92);
+
+  --theme-ring: color-mix(in oklch, var(--theme-primary) 50%, transparent);
+  --theme-overlay: oklch(0% 0 0 / 0.7);
+
+  --theme-font-family: "Rubik", sans-serif;
+  --theme-font-accent: "Bungee", sans-serif;
+  --theme-tracking-accent: 0.01em;
+
+  /* Shape + effects (DaisyUI forest) */
+  --theme-radius-box: 1rem;
+  --theme-radius-field: 2rem;
+  --theme-radius-selector: 1rem;
+  --theme-border-width: 1px;
+  --theme-depth: 0;
+  --theme-noise: 0;
+}
+
+/* ============================================================
+   BUILT-IN THEME: Shadow (from DaisyUI "black")
+   Pure OLED black, minimal greyscale, zero radius
+   ============================================================ */
+[data-theme="shadow"] {
+  --theme-surface: oklch(0% 0 0);
+  --theme-surface-alt: oklch(19% 0 0);
+  --theme-surface-raised: oklch(22% 0 0);
+
+  --theme-on-surface: oklch(87.609% 0 0);
+  --theme-on-surface-muted: color-mix(in oklch, var(--theme-on-surface) 70%, var(--theme-surface));
+  --theme-on-surface-subtle: color-mix(in oklch, var(--theme-on-surface) 50%, var(--theme-surface));
+
+  --theme-primary: oklch(35% 0 0);
+  --theme-primary-hover: color-mix(in oklch, var(--theme-primary) 88%, var(--theme-on-surface));
+  --theme-on-primary: oklch(100% 0 0);
+
+  --theme-secondary: oklch(35% 0 0);
+  --theme-secondary-hover: color-mix(in oklch, var(--theme-secondary) 88%, var(--theme-on-surface));
+  --theme-on-secondary: oklch(100% 0 0);
+
+  --theme-border: color-mix(in oklch, var(--theme-on-surface-subtle) 60%, var(--theme-surface));
+  --theme-border-focus: var(--theme-primary);
+
+  --theme-success: oklch(51.975% 0.176 142.495);
+  --theme-destructive: oklch(62.795% 0.257 29.233);
+  --theme-warning: oklch(96.798% 0.211 109.769);
+
+  --theme-ring: color-mix(in oklch, var(--theme-on-surface) 30%, transparent);
+  --theme-overlay: oklch(0% 0 0 / 0.7);
+
+  --theme-font-family: "Cormorant Garamond", serif;
+  --theme-font-accent: "Grenze", system-ui;
+  --theme-font-adjust: 0.44;
+  --theme-font-adjust-accent: 0.6;
+  --theme-tracking-accent: 0.02em;
+  --theme-weight-accent: 400;
+
+  /* Shape + effects (DaisyUI black — zero radius) */
+  --theme-radius-box: 1rem;
+  --theme-radius-field: 1rem;
+  --theme-radius-selector: 1rem;
+  --theme-border-width: 1px;
+  --theme-depth: 1;
+  --theme-noise: 0;
 }
 
 /* ============================================================
@@ -448,6 +750,10 @@
     letter-spacing: var(--theme-tracking);
     line-height: var(--theme-leading);
     font-weight: var(--theme-weight-body);
+    /* Optical size normalization: pins x-height so fonts that are
+       smaller/larger "in nature" render at a consistent apparent size.
+       `none` = the font's natural size. */
+    font-size-adjust: var(--theme-font-adjust);
   }
 
   /* Accent typography — used by `font-family-accent` utility on titles
@@ -457,6 +763,7 @@
     letter-spacing: var(--theme-tracking-accent);
     line-height: var(--theme-leading-accent);
     font-weight: var(--theme-weight-accent);
+    font-size-adjust: var(--theme-font-adjust-accent);
   }
 }
 

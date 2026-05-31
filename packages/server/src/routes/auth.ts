@@ -4,7 +4,7 @@ import { prisma, parseSettings } from "../lib/prisma.js";
 import { signToken, getVenueCode, verifyVenueCode } from "../services/auth.js";
 import { authenticate } from "../middleware/auth.js";
 import { rateLimit } from "../middleware/rateLimit.js";
-import { DEFAULTS, validateUsername } from "@playplay/shared";
+import { DEFAULTS, resolveTheme, validateUsername } from "@playplay/shared";
 import type { UserProfile, OtpDeliveryMode } from "@playplay/shared";
 import { getDefaultVenue } from "../lib/venue.js";
 
@@ -116,10 +116,10 @@ router.get("/venue-info", async (req, res) => {
     name: venue.name,
     slug: venue.slug,
     requiresVenueCode: otpMode === "venue-display",
-    displayTheme: (() => {
-      const t = (settings.displayTheme as string) ?? DEFAULTS.DISPLAY_THEME;
-      return t === "neon" || t === "edm" ? "synthwave" : t;
-    })(),
+    displayTheme: resolveTheme(
+      settings.displayTheme as string | undefined,
+      DEFAULTS.DISPLAY_THEME,
+    ),
   });
 });
 

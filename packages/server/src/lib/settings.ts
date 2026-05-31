@@ -1,4 +1,4 @@
-import { DEFAULTS } from "@playplay/shared";
+import { DEFAULTS, resolveTheme } from "@playplay/shared";
 import { resolve as resolvePath } from "node:path";
 import type {
   VenueSettings,
@@ -86,9 +86,11 @@ function parseDefaultPlaylist(raw: unknown, legacyPath: string): DefaultPlaylist
 
 export function getVenueSettings(venue: { settings: string | unknown }): VenueSettings {
   const s = parseSettings(venue.settings);
-  // Migration: legacy "neon" / "edm" themes were renamed to "synthwave".
-  const rawTheme = (s.displayTheme as string) ?? DEFAULTS.DISPLAY_THEME;
-  const displayTheme = rawTheme === "neon" || rawTheme === "edm" ? "synthwave" : rawTheme;
+  // Normalize legacy aliases (e.g. "neon"/"edm" → "synthwave") + validate.
+  const displayTheme = resolveTheme(
+    s.displayTheme as string | undefined,
+    DEFAULTS.DISPLAY_THEME,
+  );
   const storedSpotify = readStoredSpotify(s.spotify);
   return {
     voteThreshold: (s.voteThreshold as number) ?? DEFAULTS.VOTE_THRESHOLD,

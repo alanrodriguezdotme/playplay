@@ -78,7 +78,6 @@ export function DashboardView() {
           <Button
             variant="ghost"
             size="xs"
-            rounded="none"
             onClick={fetchStats}
             className="ml-2 underline text-destructive hover:text-destructive"
           >
