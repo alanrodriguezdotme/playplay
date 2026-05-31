@@ -30,11 +30,8 @@ Music can come from a **local folder of MP3s** (fully offline) or from **Spotify
 Install PlayPlay on the computer that will play the music — either from a folder of MP3s on its drive or through a signed-in Spotify session. Using the browser, three kinds of screens connect to it over the same Wi-Fi network:
 
 - **The admin page** (`/admin`) is for you. Sign in to manage the queue, reorder or remove songs, block troublemakers, scan your music library, and change settings.
-  - <img src="/packages/shared/src/images/admin-dashboard.png" width="500" />
 - **The Now Playing display** (`/now-playing`) is for the room. Open it full-screen on a TV or spare monitor and it shows the current track, what's coming up, and a QR code patrons can scan to join.
-  - <img src="/packages/shared/src/images/now-playing-landscape.png" width="500" />
-- **Patron phones** (`/`) are for everyone else. They scan the QR code, pick a name and emoji, then search the catalog to suggest songs and upvote or downvote what others have added. The queue is collaborative — whatever floats to the top plays next.
-  - <img src="/packages/shared/src/images//patron-queue.jpg" height="500" />
+- **Guest (patron) phones** (`/`) are for everyone else. They scan the QR code, pick a name and emoji, then search the catalog to suggest songs and upvote or downvote what others have added. The queue is collaborative — whatever floats to the top plays next.
 
 Everything syncs in real time, so a vote on someone's phone instantly reshuffles the queue on the TV and in the admin view. When the queue runs dry, a default playlist (recent history, a local folder, or a Spotify playlist) keeps the music going.
 
@@ -169,53 +166,6 @@ The shared relay is a single static page; one person's account underpins it for 
 2. Deploy it to **Vercel**, **Netlify**, **Cloudflare Pages**, or any static host (the file has no build step).
 3. Add the deployed HTTPS URL to your Spotify app's Redirect URIs.
 4. In **Admin → Settings → Spotify Credentials**, set the **Relay URL** to your deployed URL.
-
----
-
-## Architecture
-
-PlayPlay is a single Node.js process serving an Express HTTP API, a Socket.IO realtime layer, and the built React app — all on one port. Persistence is local SQLite via Prisma. Audio either streams from local MP3s on disk (with HTTP range requests for seeking) or from Spotify via the Web Playback SDK.
-
-```mermaid
-flowchart LR
-  subgraph LAN["Same Wi-Fi network"]
-    subgraph Devices["Devices"]
-      Patrons["Patron phones<br/>(/)"]
-      Display["TV / display browser<br/>(/now-playing)"]
-      Admin["Admin laptop browser<br/>(/admin)"]
-    end
-
-    subgraph Server["Laptop running PlayPlay"]
-      App["Express + Socket.IO<br/>+ React app (single port)"]
-      DB[("SQLite<br/>(Prisma)")]
-      Files[("MP3 library<br/>on disk")]
-      App --- DB
-      App --- Files
-    end
-
-    Patrons -->|HTTP + WebSocket| App
-    Display -->|HTTP + WebSocket| App
-    Admin -->|HTTP + WebSocket| App
-  end
-
-  subgraph Spotify["Spotify (optional)"]
-    Relay["spotify-relay.vercel.app<br/>(OAuth bounce)"]
-    SpotifyAPI["Spotify Web API<br/>+ Web Playback SDK"]
-  end
-
-  App -.OAuth.-> Relay
-  Relay -.callback.-> App
-  App -.search / playback.-> SpotifyAPI
-```
-
-The four big pieces:
-
-- **Server** ([`packages/server`](packages/server/)) — Express routes (`/api/*`), Socket.IO rooms keyed by venue, Prisma + SQLite, music scanner, Spotify OAuth + playback.
-- **Web app** ([`packages/web`](packages/web/)) — React + Vite + TailwindCSS. Three view families behind one bundle: patron, display, admin.
-- **Shared types** ([`packages/shared`](packages/shared/)) — TypeScript types/constants used by both sides.
-- **Spotify relay** ([`packages/spotify-relay`](packages/spotify-relay/)) — single static HTML file deployed to Vercel; bounces Spotify OAuth back to the LAN.
-
-In production all of this runs from `node packages/server/dist/index.js` and the React build is served from the same port. In development, `pnpm dev` runs Vite on `:1738` proxying `/api` and `/socket.io` to the server on `:3001`.
 
 ---
 
