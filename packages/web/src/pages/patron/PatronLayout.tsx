@@ -40,7 +40,10 @@ function TopBar({ onEditProfile }: { onEditProfile: () => void }) {
   useEffect(() => {
     if (!showThemes) return;
     function handleClick(e: MouseEvent) {
-      if (themeMenuRef.current && !themeMenuRef.current.contains(e.target as Node)) {
+      if (
+        themeMenuRef.current &&
+        !themeMenuRef.current.contains(e.target as Node)
+      ) {
         setShowThemes(false);
       }
     }
@@ -77,18 +80,18 @@ function TopBar({ onEditProfile }: { onEditProfile: () => void }) {
               <Sun className="h-5 w-5" />
             </Button>
             {showThemes && (
-              <div className="absolute right-0 top-full mt-1 flex flex-col gap-1 border border-border bg-surface-raised p-2 shadow-lg">
+              <div className="absolute right-0 top-full mt-1 flex flex-col gap-1 border border-border bg-surface-alt p-2 shadow-lg">
                 {BUILT_IN_THEMES.map((t) => (
                   <Button
                     key={t}
-                    variant="ghost"
+                    variant="secondary"
                     size="md"
                     active={theme === t}
                     onClick={() => setTheme(t)}
-                    className={`whitespace-nowrap px-3 py-1.5 text-xs font-medium transition-colors ${
+                    className={`whitespace-nowrap px-3 py-1.5 text-xs font-medium transition-all ${
                       theme === t
                         ? "bg-primary text-on-primary"
-                        : "text-on-surface-muted hover:text-on-surface hover:bg-surface-alt"
+                        : "bg-surface-raised"
                     }`}
                   >
                     {THEME_LABELS[t]}

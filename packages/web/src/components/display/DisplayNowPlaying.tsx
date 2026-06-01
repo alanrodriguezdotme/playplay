@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { QueueEntry } from "@playplay/shared";
 import { getSongArtworkUrl } from "../../api/songs";
 import { UserBadge } from "../common/UserBadge";
+import { SongProgress } from "../common/SongProgress";
 
 interface DisplayNowPlayingProps {
   entry: QueueEntry | null;
@@ -47,6 +48,7 @@ export function DisplayNowPlaying({ entry }: DisplayNowPlayingProps) {
           className="mb-6 h-50 w-50 shrink-0 object-cover shadow-lg lg:h-66 lg:w-66"
         />
       )}
+      <SongProgress entry={entry} className="-mt-2 mb-2 max-w-sm px-4" />
       <div className="flex portrait:flex-1 flex-col gap-2 px-4 min-w-0 w-full text-center items-center justify-center">
         <h1 className="mt-auto text-3xl text-on-surface lg:text-5xl font-family-accent line-clamp-3 max-w-3/4 pb-2 leading-[1.15]">
           {entry.song.title}

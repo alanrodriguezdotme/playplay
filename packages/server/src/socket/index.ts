@@ -16,9 +16,12 @@ import {
   setPlaying,
   updatePlaybackPosition,
   setCurrentSong,
+  setVenueSlug,
+  getPlayingVenues,
 } from "../services/playbackState.js";
 
 let io: Server | null = null;
+let heartbeat: ReturnType<typeof setInterval> | null = null;
 
 export function getIO(): Server {
   if (!io) throw new Error("Socket.IO not initialized");
@@ -37,6 +40,17 @@ export function initSocket(server: HttpServer): Server {
       methods: ["GET", "POST"],
     },
   });
+
+  // Heartbeat: push the extrapolated playback position to each playing venue's
+  // room once a second. Passive clients (patron / display) have no audio owner
+  // broadcasting to them, and the owner's own report timer is throttled when
+  // its tab is backgrounded — so without this their progress bar would stall.
+  if (heartbeat) clearInterval(heartbeat);
+  heartbeat = setInterval(() => {
+    for (const { slug, state } of getPlayingVenues()) {
+      io!.to(`venue:${slug}`).emit(SOCKET_EVENTS.PLAYBACK_SYNC, state);
+    }
+  }, 250);
 
   // Auth middleware — optional (unauthenticated clients allowed for Now Playing display)
   io.use((socket, next) => {
@@ -72,6 +86,7 @@ export function initSocket(server: HttpServer): Server {
         socket.join(roomName);
         socket.data.venueSlug = venue.slug;
         socket.data.venueId = venue.id;
+        setVenueSlug(venue.id, venue.slug);
 
         // Send current queue state to the joining client
         const queueState = await getQueue(venue.id, socket.data.userId);

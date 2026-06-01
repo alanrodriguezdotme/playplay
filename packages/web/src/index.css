@@ -278,18 +278,18 @@
 }
 
 /* ============================================================
-   BUILT-IN THEME: Sunset Lounge
-   Warm oranges and ambers — cozy bar atmosphere
+   BUILT-IN THEME: Lounge
+   Warm browns and ambers — cozy bar atmosphere
    ============================================================ */
-[data-theme="sunset"] {
+[data-theme="lounge"] {
   /* warm brown ramp (raised is lighter for elevation) */
   --theme-surface: oklch(22% 0.04 55);
   --theme-surface-alt: oklch(17% 0.035 52);
   --theme-surface-raised: oklch(28% 0.045 58);
 
-  --theme-on-surface: oklch(84.955% 0 0);
-  --theme-on-surface-muted: color-mix(in oklch, var(--theme-on-surface) 60%, var(--theme-surface));
-  --theme-on-surface-subtle: color-mix(in oklch, var(--theme-on-surface) 38%, var(--theme-surface));
+  --theme-on-surface: oklch(95.253% 0.03717 97.108);
+  --theme-on-surface-muted: color-mix(in oklch, var(--theme-on-surface) 70%, var(--theme-surface));
+  --theme-on-surface-subtle: color-mix(in oklch, var(--theme-on-surface) 45%, var(--theme-surface));
 
   --theme-primary: oklch(77.48% 0.204 60.62);
   --theme-primary-hover: color-mix(in oklch, var(--theme-primary) 88%, var(--theme-on-surface));
@@ -324,17 +324,17 @@
 }
 
 /* ============================================================
-   BUILT-IN THEME: Synthwave (formerly "neon" / "edm")
-   Hot pink/magenta — energetic, electronic music vibe
+   BUILT-IN THEME: Outrun (from DaisyUI "synthwave")
+   Hot pink/magenta on deep purple — retro electronic vibe
    ============================================================ */
-[data-theme="synthwave"] {
+[data-theme="outrun"] {
   --theme-surface: oklch(15% 0.09 281.288);
   --theme-surface-alt: oklch(20% 0.09 281.288);
   --theme-surface-raised: oklch(25% 0.09 281.288);
 
   --theme-on-surface: oklch(78% 0.115 274.713);
   --theme-on-surface-muted: color-mix(in oklch, var(--theme-on-surface) 60%, var(--theme-surface));
-  --theme-on-surface-subtle: color-mix(in oklch, var(--theme-on-surface) 38%, var(--theme-surface));
+  --theme-on-surface-subtle: color-mix(in oklch, var(--theme-on-surface) 45%, var(--theme-surface));
 
   --theme-primary: oklch(71% 0.202 349.761);
   --theme-primary-hover: color-mix(in oklch, var(--theme-primary) 88%, var(--theme-on-surface));
@@ -344,7 +344,7 @@
   --theme-secondary-hover: color-mix(in oklch, var(--theme-secondary) 88%, var(--theme-on-surface));
   --theme-on-secondary: oklch(29% 0.066 243.157);
 
-  --theme-border: color-mix(in oklch, var(--theme-on-surface) 20%, var(--theme-surface));
+  --theme-border: color-mix(in oklch, var(--theme-on-surface) 23%, var(--theme-surface));
   --theme-border-focus: var(--theme-primary);
 
   --theme-success: oklch(77% 0.152 181.912);
@@ -356,6 +356,7 @@
 
   --theme-font-family: "Share Tech Mono", monospace;
   --theme-font-accent: "Electrolize", sans-serif;
+  --theme-font-adjust: 0.58;
   --theme-tracking: -0.02em;
   --theme-tracking-accent: 0.02em;
   --theme-leading-accent: 1.15;
@@ -370,10 +371,10 @@
 }
 
 /* ============================================================
-   BUILT-IN THEME: Country
-   Honky-tonk denim, cream, saddle brown
+   BUILT-IN THEME: Hank (from DaisyUI "retro")
+   Cream paper, orange accent — honky-tonk feel
    ============================================================ */
-[data-theme="country"] {
+[data-theme="hank"] {
   /* surfaces reversed: darkest cream is the main background */
   --theme-surface: oklch(84.133% 0.065 90.856);
   --theme-surface-alt: oklch(88.272% 0.049 91.774);
@@ -392,7 +393,7 @@
   --theme-secondary-hover: color-mix(in oklch, var(--theme-secondary) 88%, var(--theme-on-surface));
   --theme-on-secondary: oklch(44% 0.119 151.328);
 
-  --theme-border: color-mix(in oklch, var(--theme-on-surface) 20%, var(--theme-surface));
+  --theme-border: color-mix(in oklch, var(--theme-on-surface) 10%, var(--theme-surface));
   --theme-border-focus: var(--theme-primary);
 
   --theme-success: oklch(51% 0.096 186.391);
@@ -412,15 +413,15 @@
   --theme-radius-field: 0.25rem;
   --theme-radius-selector: 0.25rem;
   --theme-border-width: 1px;
-  --theme-depth: 0;
+  --theme-depth: 1;
   --theme-noise: 0;
 }
 
 /* ============================================================
-   BUILT-IN THEME: Disco
+   BUILT-IN THEME: Y2K
    Charcoal, chrome silver, magenta dance floor
    ============================================================ */
-[data-theme="disco"] {
+[data-theme="y2k"] {
   --theme-surface: #14141a;
   --theme-surface-alt: #1d1d24;
   --theme-surface-raised: #2a2a34;
@@ -461,55 +462,57 @@
 }
 
 /* ============================================================
-   BUILT-IN THEME: Punk
-   DIY zine — black, safety red, off-white
+   BUILT-IN THEME: Vicious
+   Hardcore punk — blood-red background, black text, white accents
    ============================================================ */
-[data-theme="punk"] {
-  --theme-surface: oklch(94.51% 0.179 104.32);
-  --theme-surface-alt: oklch(91.51% 0.179 104.32);
-  --theme-surface-raised: oklch(85.51% 0.179 104.32);
+[data-theme="vicious"] {
+  --theme-surface: oklch(0% 0 0);
+  --theme-surface-alt: oklch(17.764% 0.00002 271.152);
+  --theme-surface-raised: oklch(27.685% 0.00003 271.152);
 
-  --theme-on-surface: oklch(0% 0 0);
-  --theme-on-surface-muted: color-mix(in oklch, var(--theme-on-surface) 60%, var(--theme-surface));
-  --theme-on-surface-subtle: color-mix(in oklch, var(--theme-on-surface) 38%, var(--theme-surface));
+  --theme-on-surface: oklch(100% 0.00011 271.152);
+  --theme-on-surface-muted: color-mix(in oklch, var(--theme-on-surface) 65%, var(--theme-surface));
+  --theme-on-surface-subtle: color-mix(in oklch, var(--theme-on-surface) 40%, var(--theme-surface));
 
-  --theme-primary: oklch(74.22% 0.209 6.35);
-  --theme-primary-hover: color-mix(in oklch, var(--theme-primary) 88%, var(--theme-on-surface));
-  --theme-on-primary: oklch(14.844% 0.041 6.35);
+  /* white accent */
+  --theme-primary: oklch(62.793% 0.25768 29.223);
+  --theme-primary-hover: color-mix(in oklch, var(--theme-primary) 86%, var(--theme-on-surface));
+  --theme-on-primary: oklch(0% 0 0);
 
-  --theme-secondary: oklch(83.33% 0.184 204.72);
-  --theme-secondary-hover: color-mix(in oklch, var(--theme-secondary) 88%, var(--theme-on-surface));
-  --theme-on-secondary: oklch(16.666% 0.036 204.72);
+  /* black accent */
+  --theme-secondary: oklch(100% 0.00011 271.152);
+  --theme-secondary-hover: color-mix(in oklch, var(--theme-secondary) 85%, var(--theme-primary));
+  --theme-on-secondary: oklch(100% 0 0);
 
-  --theme-border: color-mix(in oklch, var(--theme-on-surface) 20%, var(--theme-surface));
-  --theme-border-focus: var(--theme-primary);
+  --theme-border: oklch(23.503% 0.00003 271.152);
+  --theme-border-focus: oklch(100% 0 0);
 
-  --theme-success: oklch(64.8% 0.15 160);
-  --theme-destructive: oklch(71.76% 0.221 22.18);
-  --theme-warning: oklch(84.71% 0.199 83.87);
+  --theme-success: oklch(60% 0.16 150);
+  --theme-destructive: oklch(20% 0.08 27);
+  --theme-warning: oklch(85% 0.16 90);
 
-  --theme-ring: color-mix(in oklch, var(--theme-primary) 50%, transparent);
+  --theme-ring: color-mix(in oklch, var(--theme-primary) 55%, transparent);
   --theme-overlay: oklch(0% 0 0 / 0.7);
 
-  --theme-font-family: "Chakra Petch", sans-serif;
-  --theme-font-accent: "Orbitron", sans-serif;
-  --theme-tracking-accent: 0.04em;
-  --theme-weight-accent: 700;
+  --theme-font-family: "Special Elite", sans-serif;
+  --theme-font-accent: "Rubik Dirt", system-ui;
+  --theme-tracking-accent: 0.00em;
+  --theme-weight-accent: 400;
 
-  /* Shape + effects (DaisyUI cyberpunk — zero radius) */
+  /* DIY hardcore — hard square corners, thick black borders, zine grain */
   --theme-radius-box: 0;
   --theme-radius-field: 0;
   --theme-radius-selector: 0;
-  --theme-border-width: 1px;
+  --theme-border-width: 2px;
   --theme-depth: 0;
-  --theme-noise: 0;
+  --theme-noise: 0.5;
 }
 
 /* ============================================================
-   BUILT-IN THEME: Pop
-   Bubblegum chart — bright pink, sky blue, sunshine yellow
+   BUILT-IN THEME: Bubblegum (from DaisyUI "valentine")
+   Bright pink, violet, sky blue — sugary pop chart
    ============================================================ */
-[data-theme="pop"] {
+[data-theme="bubblegum"] {
   --theme-surface: oklch(97% 0.014 343.198);
   --theme-surface-alt: oklch(94% 0.028 342.258);
   --theme-surface-raised: oklch(89% 0.061 343.231);
@@ -552,10 +555,10 @@
 }
 
 /* ============================================================
-   BUILT-IN THEME: Hip-hop
-   Gold-chain street — matte black, gold, concrete grey
+   BUILT-IN THEME: Cypher (from DaisyUI "luxury")
+   Matte black, gold, white — gold-chain street
    ============================================================ */
-[data-theme="hiphop"] {
+[data-theme="cypher"] {
   --theme-surface: oklch(14.076% 0.004 285.822);
   --theme-surface-alt: oklch(20.219% 0.004 308.229);
   --theme-surface-raised: oklch(23.219% 0.004 308.229);
@@ -688,7 +691,7 @@
   --theme-radius-selector: 1rem;
   --theme-border-width: 1px;
   --theme-depth: 0;
-  --theme-noise: 0;
+  --theme-noise: 1;
 }
 
 /* ============================================================
@@ -730,9 +733,9 @@
   --theme-weight-accent: 400;
 
   /* Shape + effects (DaisyUI black — zero radius) */
-  --theme-radius-box: 1rem;
-  --theme-radius-field: 1rem;
-  --theme-radius-selector: 1rem;
+  --theme-radius-box: 0.25rem;
+  --theme-radius-field: 0.25rem;
+  --theme-radius-selector: 0.25rem;
   --theme-border-width: 1px;
   --theme-depth: 1;
   --theme-noise: 0;

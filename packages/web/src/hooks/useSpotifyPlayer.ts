@@ -23,6 +23,12 @@ interface SpotifyPlaybackState {
     paused: boolean;
     position: number;
     duration: number;
+    /**
+     * Epoch ms when `position` was sampled by the SDK. `position` is a
+     * snapshot — it does NOT tick forward on its own — so the live position
+     * while playing is `position + (Date.now() - timestamp)`.
+     */
+    timestamp: number;
     track_window: {
         current_track: {
             id: string;

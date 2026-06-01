@@ -93,17 +93,9 @@ export function AdminAudioPlayer({
     }
   }, [isOwner]);
 
-  // Interpolate localTime smoothly while playing
-  useEffect(() => {
-    if (!isPlaying || isSeeking) return;
-    const interval = setInterval(() => {
-      setLocalTime((prev) => {
-        const next = prev + 0.25;
-        return duration > 0 ? Math.min(next, duration) : next;
-      });
-    }, 250);
-    return () => clearInterval(interval);
-  }, [isPlaying, isSeeking, duration]);
+  // Follow the server's position directly (it extrapolates and pushes on a
+  // fast heartbeat). Don't interpolate on top — that double-counts the
+  // elapsed time and makes the scrubber sawtooth.
 
   // Spotify Web Playback SDK — enable if owner and either server or song says spotify
   const spotify = useSpotifyPlayer(isOwner && needsSpotify);
@@ -180,18 +172,22 @@ export function AdminAudioPlayer({
   useEffect(() => {
     if (!socket || !isOwner || !needsSpotify || !spotify.playerState) return;
     const state = spotify.playerState;
-    socket.emit(SOCKET_EVENTS.PLAYBACK_STATE, {
-      isPlaying: !state.paused,
-      currentTime: state.position / 1000,
-      duration: state.duration / 1000,
-    });
-    const interval = setInterval(() => {
+    // Spotify's `position` is a snapshot taken at `timestamp`; it does not
+    // advance on its own. Extrapolate to the current wall clock so we report
+    // the live position rather than the frozen sample (which would otherwise
+    // make the progress bar sawtooth back to the snapshot every report).
+    const liveTime = () =>
+      (state.paused
+        ? state.position
+        : state.position + (Date.now() - state.timestamp)) / 1000;
+    const emit = () =>
       socket.emit(SOCKET_EVENTS.PLAYBACK_STATE, {
         isPlaying: !state.paused,
-        currentTime: state.position / 1000,
+        currentTime: liveTime(),
         duration: state.duration / 1000,
       });
-    }, 2000);
+    emit();
+    const interval = setInterval(emit, 2000);
     return () => clearInterval(interval);
   }, [socket, isOwner, needsSpotify, spotify.playerState]);
 

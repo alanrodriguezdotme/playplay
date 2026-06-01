@@ -73,7 +73,9 @@ export function QueueManagement() {
     };
   }, [socket]);
 
-  // Sync localTime from server
+  // Follow the server's position directly. The server is the single source of
+  // truth (it extrapolates and pushes on a fast heartbeat), so we must not
+  // interpolate on top — that double-counts and makes the bar sawtooth.
   useEffect(() => {
     setLocalTime(syncedTime);
   }, [syncedTime]);
@@ -82,18 +84,6 @@ export function QueueManagement() {
   useEffect(() => {
     setLocalTime(0);
   }, [nowPlaying?.song?.id]);
-
-  // Interpolate localTime while playing
-  useEffect(() => {
-    if (!isPlaying) return;
-    const interval = setInterval(() => {
-      setLocalTime((prev) => {
-        const next = prev + 0.25;
-        return duration > 0 ? Math.min(next, duration) : next;
-      });
-    }, 250);
-    return () => clearInterval(interval);
-  }, [isPlaying, duration]);
 
   // Reset state when nothing is playing
   useEffect(() => {
