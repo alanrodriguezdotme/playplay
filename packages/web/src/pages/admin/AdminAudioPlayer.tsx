@@ -574,7 +574,7 @@ export function AdminAudioPlayer({
 
             {/* Spotify error */}
             {needsSpotify && spotify.error && (
-              <p className="text-xs text-error truncate">{spotify.error}</p>
+              <p className="text-xs text-destructive truncate">{spotify.error}</p>
             )}
 
             {/* Spotify Connect device picker */}

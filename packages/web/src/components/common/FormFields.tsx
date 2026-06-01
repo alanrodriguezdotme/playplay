@@ -101,6 +101,58 @@ interface FormRadioGroupProps<T extends string> {
   children?: ReactNode;
 }
 
+interface RadioCardProps {
+  name: string;
+  value: string;
+  label: ReactNode;
+  desc?: string;
+  checked: boolean;
+  disabled?: boolean;
+  onChange: () => void;
+}
+
+/**
+ * A single selectable option tile — radio control + title/description in a
+ * bordered, themeable card. Corner radius + border width follow the theme
+ * (`rounded-box`, `border-theme`). Reusable on its own; FormRadioGroup
+ * composes a list of these.
+ */
+export function RadioCard({
+  name,
+  value,
+  label,
+  desc,
+  checked,
+  disabled = false,
+  onChange,
+}: RadioCardProps) {
+  const composed = [
+    "flex cursor-pointer items-start gap-3 rounded-box border-theme p-3 transition-colors",
+    checked ? "border-primary bg-primary/5" : "border-border",
+    disabled ? "cursor-not-allowed opacity-50" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+  return (
+    <label className={composed}>
+      <input
+        type="radio"
+        name={name}
+        value={value}
+        checked={checked}
+        onChange={onChange}
+        disabled={disabled}
+        className="mt-0.5 accent-primary"
+      />
+      <div>
+        <p className="text-sm font-medium text-on-surface">{label}</p>
+        {desc && <p className="text-xs text-on-surface-muted">{desc}</p>}
+      </div>
+    </label>
+  );
+}
+
 export function FormRadioGroup<T extends string>({
   name,
   options,
@@ -111,35 +163,25 @@ export function FormRadioGroup<T extends string>({
   return (
     <div className="p-4 space-y-4">
       {options.map((opt) => (
-        <label
+        <RadioCard
           key={opt.value}
-          className={`flex cursor-pointer items-start gap-3 border p-3 transition-colors ${
-            value === opt.value
-              ? "border-primary bg-primary/5"
-              : "border-border"
-          } ${opt.disabled ? "cursor-not-allowed opacity-50" : ""}`}
-        >
-          <input
-            type="radio"
-            name={name}
-            value={opt.value}
-            checked={value === opt.value}
-            onChange={() => onChange(opt.value)}
-            disabled={opt.disabled}
-            className="mt-0.5 accent-primary"
-          />
-          <div>
-            <p className="text-sm font-medium text-on-surface">
+          name={name}
+          value={opt.value}
+          checked={value === opt.value}
+          disabled={opt.disabled}
+          onChange={() => onChange(opt.value)}
+          desc={opt.desc}
+          label={
+            <>
               {opt.label}
               {opt.disabled && (
                 <Badge variant="neutral" className="ml-2">
                   COMING SOON
                 </Badge>
               )}
-            </p>
-            <p className="text-xs text-on-surface-muted">{opt.desc}</p>
-          </div>
-        </label>
+            </>
+          }
+        />
       ))}
       {children}
     </div>

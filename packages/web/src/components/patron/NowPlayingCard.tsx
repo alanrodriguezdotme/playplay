@@ -24,7 +24,7 @@ export function NowPlayingCard({ entry, onVote }: NowPlayingCardProps) {
   }
 
   return (
-    <div className="bg-surface-alt">
+    <div className="bg-surface-raised">
       <SectionHeader
         title="Now Playing"
         subtitle={

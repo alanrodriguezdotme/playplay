@@ -54,7 +54,7 @@ export function SpotifyPlaylistPicker({
         disabled={disabled}
         className="disabled:opacity-50"
       />
-      {error && <p className="text-xs text-error">{error}</p>}
+      {error && <p className="text-xs text-destructive">{error}</p>}
       <div className="max-h-72 overflow-y-auto border border-border bg-surface">
         {loading && playlists.length === 0 ? (
           <div className="p-3 text-xs text-on-surface-muted">Loading…</div>

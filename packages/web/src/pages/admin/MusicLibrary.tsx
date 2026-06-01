@@ -390,7 +390,7 @@ function ScanProgressBanner({ job }: { job: ScanJob }) {
 
   const tone =
     job.status === "failed"
-      ? "border-error/40 bg-error/10"
+      ? "border-destructive/40 bg-destructive/10"
       : job.status === "cancelled"
         ? "border-border bg-surface-raised"
         : job.status === "completed"
@@ -433,7 +433,7 @@ function ScanProgressBanner({ job }: { job: ScanJob }) {
         <span>unchanged {job.skipped.toLocaleString()}</span>
         <span>removed {job.removed.toLocaleString()}</span>
         {job.errors.length > 0 && (
-          <span className="text-error">errors {job.errors.length}</span>
+          <span className="text-destructive">errors {job.errors.length}</span>
         )}
       </div>
       {job.status === "running" && job.currentFile && (
@@ -445,7 +445,7 @@ function ScanProgressBanner({ job }: { job: ScanJob }) {
         </p>
       )}
       {job.status === "failed" && job.errorMessage && (
-        <p className="mt-1 text-error">{job.errorMessage}</p>
+        <p className="mt-1 text-destructive">{job.errorMessage}</p>
       )}
     </div>
   );

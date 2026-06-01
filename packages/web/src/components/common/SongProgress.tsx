@@ -27,7 +27,7 @@ export function SongProgress({ entry, className = "" }: SongProgressProps) {
       <span className="shrink-0 text-xs tabular-nums text-on-surface-muted">
         {formatDuration(elapsed)}
       </span>
-      <div className="relative h-1.5 flex-1 overflow-hidden rounded-selector bg-surface-raised">
+      <div className="relative h-1.5 flex-1 overflow-hidden rounded-selector bg-border">
         <div
           className="absolute inset-y-0 left-0 rounded-selector bg-primary transition-[width] duration-200 ease-linear"
           style={{ width: `${pct}%` }}

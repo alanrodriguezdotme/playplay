@@ -283,9 +283,9 @@
    ============================================================ */
 [data-theme="lounge"] {
   /* warm brown ramp (raised is lighter for elevation) */
-  --theme-surface: oklch(22% 0.04 55);
-  --theme-surface-alt: oklch(17% 0.035 52);
-  --theme-surface-raised: oklch(28% 0.045 58);
+  --theme-surface: oklch(17.809% 0.02615 55.783);
+  --theme-surface-alt: oklch(21.676% 0.02567 44.049);
+  --theme-surface-raised: oklch(23.351% 0.03829 59.074);
 
   --theme-on-surface: oklch(95.253% 0.03717 97.108);
   --theme-on-surface-muted: color-mix(in oklch, var(--theme-on-surface) 70%, var(--theme-surface));
@@ -299,7 +299,7 @@
   --theme-secondary-hover: color-mix(in oklch, var(--theme-secondary) 88%, var(--theme-on-surface));
   --theme-on-secondary: oklch(89.196% 0.049 305.03);
 
-  --theme-border: color-mix(in oklch, var(--theme-on-surface) 20%, var(--theme-surface));
+  --theme-border: color-mix(in oklch, var(--theme-on-surface) 7%, var(--theme-surface-raised));
   --theme-border-focus: var(--theme-primary);
 
   --theme-success: oklch(62.705% 0.169 149.213);
@@ -529,7 +529,7 @@
   --theme-secondary-hover: color-mix(in oklch, var(--theme-secondary) 88%, var(--theme-on-surface));
   --theme-on-secondary: oklch(97% 0.014 308.299);
 
-  --theme-border: color-mix(in oklch, var(--theme-on-surface) 20%, var(--theme-surface));
+  --theme-border: color-mix(in oklch, var(--theme-on-surface) 30%, var(--theme-surface));
   --theme-border-focus: var(--theme-primary);
 
   --theme-success: oklch(84% 0.143 164.978);
