@@ -5,6 +5,7 @@ import {
   CATEGORY_LABELS,
   type EmojiCategory,
 } from "./emojiData";
+import { Input } from "../common/Input";
 
 interface EmojiAvatarPickerProps {
   value: string;
@@ -46,19 +47,19 @@ export function EmojiAvatarPicker({ value, onChange }: EmojiAvatarPickerProps) {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="flex h-16 w-16 items-center justify-center border-1 border-border bg-surface-raised text-3xl transition-colors hover:border-primary"
+        className="flex h-16 w-16 items-center justify-center rounded-field border-theme border-border bg-surface-raised depth text-3xl transition-colors hover:border-border-focus"
       >
         {value || "❓"}
       </button>
 
       {open && (
-        <div className="mt-2 w-full max-w-sm border border-border bg-surface-raised p-2">
-          <input
-            type="text"
+        <div className="mt-2 w-full max-w-sm rounded-box border-theme border-border bg-surface-raised depth p-2">
+          <Input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search emojis…"
-            className="mb-2 block w-full border border-border bg-surface px-3 py-2 text-sm text-on-surface placeholder-on-surface-muted/50 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+            tone="surface"
+            className="mb-2"
           />
 
           {!query.trim() && (
@@ -68,7 +69,7 @@ export function EmojiAvatarPicker({ value, onChange }: EmojiAvatarPickerProps) {
                   key={c}
                   type="button"
                   onClick={() => setActiveCategory(c)}
-                  className={`shrink-0 px-2 py-1 text-xs font-medium capitalize transition-colors ${
+                  className={`shrink-0 rounded-selector px-2 py-1 text-xs font-medium capitalize transition-colors ${
                     activeCategory === c
                       ? "bg-primary text-on-primary"
                       : "text-on-surface-muted hover:text-on-surface hover:bg-surface-alt"
@@ -80,9 +81,9 @@ export function EmojiAvatarPicker({ value, onChange }: EmojiAvatarPickerProps) {
             </div>
           )}
 
-          <div className="grid max-h-64 grid-cols-7 gap-1 overflow-y-auto overflow-x-hidden">
+          <div className="grid h-64 grid-cols-7 content-start gap-1 overflow-y-auto overflow-x-hidden">
             {visible.length === 0 ? (
-              <div className="col-span-8 py-6 text-center text-xs text-on-surface-muted">
+              <div className="col-span-7 py-6 text-center text-xs text-on-surface-muted">
                 No matches
               </div>
             ) : (
@@ -90,14 +91,10 @@ export function EmojiAvatarPicker({ value, onChange }: EmojiAvatarPickerProps) {
                 <button
                   key={e.emoji}
                   type="button"
-                  onClick={() => {
-                    onChange(e.emoji);
-                    setOpen(false);
-                    setQuery("");
-                  }}
-                  className={`flex h-10 w-10 items-center justify-center rounded-full text-xl transition-colors ${
+                  onClick={() => onChange(e.emoji)}
+                  className={`flex h-10 w-10 items-center justify-center rounded-selector text-xl transition-colors ${
                     value === e.emoji
-                      ? "bg-primary/20 ring-1 ring-primary"
+                      ? "bg-primary/20 ring-1 ring-ring"
                       : "hover:bg-surface-alt"
                   }`}
                 >

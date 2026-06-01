@@ -34,6 +34,7 @@ import {
 import { useDebounce } from "../../hooks/useDebounce";
 import { DefaultPlaylistConfigSection } from "../../components/admin/DefaultPlaylistConfigSection";
 import { ThemePicker } from "../../components/common/ThemePicker";
+import { Card } from "../../components/common/Card";
 
 const DEFAULT_PLAYLIST_FALLBACK: DefaultPlaylistConfig = {
   source: "history",
@@ -399,7 +400,7 @@ export function SettingsView() {
           value={musicSource}
           onChange={setMusicSource}
         />
-        <div className="m-4 mt-0 bg-surface-raised">
+        <Card className="m-4 mt-0">
           {musicSource === "local" && (
             <div className="space-y-3 p-4">
               <h4 className="text-sm font-medium text-on-surface">
@@ -687,7 +688,7 @@ export function SettingsView() {
               </div>
             </div>
           )}
-        </div>
+        </Card>
       </div>
 
       {/* Default Playlist */}
