@@ -239,7 +239,7 @@ function LocalSection({
         </div>
         {validationMsg && (
           <p
-            className={`mt-2 text-xs ${validationOk ? "text-success" : "text-error"}`}
+            className={`mt-2 text-xs ${validationOk ? "text-success" : "text-destructive"}`}
           >
             {validationMsg}
           </p>

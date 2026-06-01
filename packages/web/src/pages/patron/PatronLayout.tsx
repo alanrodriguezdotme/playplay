@@ -4,11 +4,7 @@ import { Music, Search, Clock, Sun } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useAuth } from "../../contexts/AuthContext";
 import { useSocket } from "../../hooks/useSocket";
-import {
-  useTheme,
-  BUILT_IN_THEMES,
-  THEME_LABELS,
-} from "../../contexts/ThemeContext";
+import { useTheme } from "../../contexts/ThemeContext";
 import { useVenue } from "../../contexts/VenueContext";
 import { QueueProvider } from "../../contexts/QueueContext";
 import { ToastProvider } from "../../contexts/ToastContext";
@@ -16,6 +12,7 @@ import { EditProfileDialog } from "../../components/common/EditProfileDialog";
 import { UserBadge } from "../../components/common/UserBadge";
 import { Login } from "./Login";
 import { Button } from "../../components/common/Button";
+import { ThemePicker } from "../../components/common/ThemePicker";
 
 type Tab = "queue" | "search" | "history";
 
@@ -40,7 +37,10 @@ function TopBar({ onEditProfile }: { onEditProfile: () => void }) {
   useEffect(() => {
     if (!showThemes) return;
     function handleClick(e: MouseEvent) {
-      if (themeMenuRef.current && !themeMenuRef.current.contains(e.target as Node)) {
+      if (
+        themeMenuRef.current &&
+        !themeMenuRef.current.contains(e.target as Node)
+      ) {
         setShowThemes(false);
       }
     }
@@ -77,23 +77,12 @@ function TopBar({ onEditProfile }: { onEditProfile: () => void }) {
               <Sun className="h-5 w-5" />
             </Button>
             {showThemes && (
-              <div className="absolute right-0 top-full mt-1 flex flex-col gap-1 border border-border bg-surface-raised p-2 shadow-lg">
-                {BUILT_IN_THEMES.map((t) => (
-                  <Button
-                    key={t}
-                    variant="ghost"
-                    size="md"
-                    active={theme === t}
-                    onClick={() => setTheme(t)}
-                    className={`whitespace-nowrap px-3 py-1.5 text-xs font-medium transition-colors ${
-                      theme === t
-                        ? "bg-primary text-on-primary"
-                        : "text-on-surface-muted hover:text-on-surface hover:bg-surface-alt"
-                    }`}
-                  >
-                    {THEME_LABELS[t]}
-                  </Button>
-                ))}
+              <div className="absolute right-0 top-full mt-1 border border-border bg-surface-alt p-2 shadow-lg">
+                <ThemePicker
+                  value={theme}
+                  onChange={setTheme}
+                  orientation="list"
+                />
               </div>
             )}
           </div>
@@ -111,7 +100,7 @@ const TABS: { key: Tab; label: string; Icon: LucideIcon }[] = [
 
 function BottomNav({ activeTab }: { activeTab: Tab }) {
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-40 border-t border-border bg-surface/95 backdrop-blur pb-[env(safe-area-inset-bottom)]">
+    <nav className="fixed bottom-0 left-0 right-0 z-40 border-t border-border bg-surface-alt backdrop-blur pb-[env(safe-area-inset-bottom)]">
       <div className="flex items-center">
         {TABS.map(({ key, label, Icon }) => (
           <Link

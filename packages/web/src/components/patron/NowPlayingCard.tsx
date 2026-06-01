@@ -3,6 +3,7 @@ import { VoteButtons } from "./VoteButtons";
 import SectionHeader from "../common/SectionHeader";
 import { UserBadge } from "../common/UserBadge";
 import { SongArtwork } from "../common/SongArtwork";
+import { SongProgress } from "../common/SongProgress";
 
 interface NowPlayingCardProps {
   entry: QueueEntry | null;
@@ -23,7 +24,7 @@ export function NowPlayingCard({ entry, onVote }: NowPlayingCardProps) {
   }
 
   return (
-    <div className="bg-surface-alt">
+    <div className="bg-surface-raised">
       <SectionHeader
         title="Now Playing"
         subtitle={
@@ -59,6 +60,9 @@ export function NowPlayingCard({ entry, onVote }: NowPlayingCardProps) {
           onVote={(value) => onVote(entry.id, value)}
           size="lg"
         />
+      </div>
+      <div className="px-4 pb-4">
+        <SongProgress entry={entry} />
       </div>
     </div>
   );

@@ -12,7 +12,7 @@ export function DisplayHistory({ entries }: DisplayHistoryProps) {
   }
 
   return (
-    <div className="flex flex-col overflow-hidden">
+    <div className="flex flex-col overflow-hidden bg-surface-alt">
       <SectionHeader title="Recently Played" muted />
       <div className="divide-y divide-border overflow-y-auto">
         {entries.map((entry) => (

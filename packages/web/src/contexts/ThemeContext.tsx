@@ -25,13 +25,13 @@ export const THEME_LABELS: Record<BuiltInTheme, string> = {
   dark: "Dark",
   light: "Light",
   midnight: "Midnight",
-  sunset: "Sunset",
-  synthwave: "Outrun",
-  country: "Hank",
-  disco: "Y2K",
-  punk: "Hazard",
-  pop: "Bubblegum",
-  hiphop: "Cypher",
+  lounge: "Lounge",
+  outrun: "Outrun",
+  hank: "Hank",
+  y2k: "Y2K",
+  vicious: "Vicious",
+  bubblegum: "Bubblegum",
+  cypher: "Cypher",
   blues: "Blues",
   roots: "Roots",
   shadow: "Shadow",
@@ -68,17 +68,17 @@ const THEME_FONT_URL: Record<BuiltInTheme, string> = {
     "https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap",
   midnight:
     "https://fonts.googleapis.com/css2?family=Din:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap",
-  sunset:
+  lounge:
     "https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap",
-  synthwave:
+  outrun:
     "https://fonts.googleapis.com/css2?family=Electrolize:wght@400;500;600;700&family=Share+Tech+Mono:wght@400&display=swap",
-  country:
-    "https://fonts.googleapis.com/css2?family=Bitter:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap",
-  disco:
-    "https://fonts.googleapis.com/css2?family=Audiowide&family=Inter:wght@400;500;600;700&display=swap",
-  punk: "https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Orbitron:wght@400;500;600;700;800&display=swap",
-  pop: "https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap",
-  hiphop:
+  hank: "https://fonts.googleapis.com/css2?family=Bitter:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap",
+  y2k: "https://fonts.googleapis.com/css2?family=Audiowide&family=Inter:wght@400;500;600;700&display=swap",
+  vicious:
+    "https://fonts.googleapis.com/css2?family=Special+Elite&family=Rubik+Dirt&display=swap",
+  bubblegum:
+    "https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap",
+  cypher:
     "https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@400;500;600;700&display=swap",
   blues:
     "https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@300;400;500;600;700&display=swap",

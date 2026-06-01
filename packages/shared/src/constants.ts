@@ -74,13 +74,13 @@ export const BUILT_IN_THEMES = [
   "dark",
   "light",
   "midnight",
-  "sunset",
-  "synthwave",
-  "country",
-  "disco",
-  "punk",
-  "pop",
-  "hiphop",
+  "lounge",
+  "outrun",
+  "hank",
+  "y2k",
+  "vicious",
+  "bubblegum",
+  "cypher",
   "blues",
   "roots",
   "shadow",
@@ -88,10 +88,22 @@ export const BUILT_IN_THEMES = [
 
 export type BuiltInTheme = (typeof BUILT_IN_THEMES)[number];
 
-/** Legacy theme keys → their current replacement. */
+/**
+ * Legacy theme keys → their current replacement. Covers the original
+ * neon/edm names and the keys that were later renamed to their display
+ * names, so stored prefs and saved venue settings keep resolving.
+ */
 export const LEGACY_THEME_ALIASES: Record<string, BuiltInTheme> = {
-  neon: "synthwave",
-  edm: "synthwave",
+  neon: "outrun",
+  edm: "outrun",
+  synthwave: "outrun",
+  sunset: "lounge",
+  country: "hank",
+  disco: "y2k",
+  punk: "vicious",
+  hazard: "vicious",
+  pop: "bubblegum",
+  hiphop: "cypher",
 };
 
 /** Type guard for a valid built-in theme key. */

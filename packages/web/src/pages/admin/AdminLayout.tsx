@@ -16,14 +16,11 @@ import { QueueProvider, useQueue } from "../../contexts/QueueContext";
 import { Login } from "../patron/Login";
 import { AdminAudioPlayer } from "./AdminAudioPlayer";
 import { useCallback, useEffect, useRef, useState } from "react";
-import {
-  BUILT_IN_THEMES,
-  THEME_LABELS,
-  useTheme,
-} from "../../contexts/ThemeContext";
+import { useTheme } from "../../contexts/ThemeContext";
 import { Button } from "../../components/common/Button";
 import { ConfirmDialog } from "../../components/common/ConfirmDialog";
 import { UserBadge } from "../../components/common/UserBadge";
+import { ThemePicker } from "../../components/common/ThemePicker";
 
 type AdminTab = "dashboard" | "queue" | "music" | "users" | "settings";
 
@@ -90,23 +87,12 @@ function AdminTopBar({ onLogout }: { onLogout: () => void }) {
               <Sun className="h-5 w-5" />
             </Button>
             {showThemes && (
-              <div className="absolute right-0 top-full mt-1 flex flex-col gap-1 border border-border bg-surface-raised p-2 shadow-lg">
-                {BUILT_IN_THEMES.map((t) => (
-                  <Button
-                    key={t}
-                    variant="ghost"
-                    size="md"
-                    active={theme === t}
-                    onClick={() => setTheme(t)}
-                    className={`whitespace-nowrap px-3 py-1.5 text-xs font-medium transition-colors ${
-                      theme === t
-                        ? "bg-primary text-on-primary"
-                        : "text-on-surface-muted hover:text-on-surface hover:bg-surface-alt"
-                    }`}
-                  >
-                    {THEME_LABELS[t]}
-                  </Button>
-                ))}
+              <div className="absolute right-0 top-full mt-1 border border-border bg-surface-raised p-2 shadow-lg">
+                <ThemePicker
+                  value={theme}
+                  onChange={setTheme}
+                  orientation="list"
+                />
               </div>
             )}
           </div>

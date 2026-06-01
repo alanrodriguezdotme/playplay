@@ -2,11 +2,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { AdminPageHeader } from "../../components/admin/AdminPageHeader";
 import { useToast } from "../../contexts/ToastContext";
 import {
-  useTheme,
-  BUILT_IN_THEMES,
-  THEME_LABELS,
-} from "../../contexts/ThemeContext";
-import {
   getVenue,
   updateVenueSettings,
   updateVenueInfo,
@@ -38,6 +33,7 @@ import {
 } from "../../components/common/FormFields";
 import { useDebounce } from "../../hooks/useDebounce";
 import { DefaultPlaylistConfigSection } from "../../components/admin/DefaultPlaylistConfigSection";
+import { ThemePicker } from "../../components/common/ThemePicker";
 
 const DEFAULT_PLAYLIST_FALLBACK: DefaultPlaylistConfig = {
   source: "history",
@@ -47,7 +43,6 @@ const DEFAULT_PLAYLIST_FALLBACK: DefaultPlaylistConfig = {
 
 export function SettingsView() {
   const { showToast } = useToast();
-  const { theme, setTheme } = useTheme();
   const [venue, setVenue] = useState<AdminVenueResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const initializedRef = useRef(false);
@@ -424,29 +419,31 @@ export function SettingsView() {
                   placeholder="C:\Music or \\server\share\music"
                   className="flex-1"
                 />
-                <button
+                <Button
                   type="button"
+                  variant="secondary"
+                  size="sm"
                   onClick={handleValidateLibraryPath}
                   disabled={libraryPathValidating}
-                  className="border border-border px-3 py-2 text-xs font-medium text-on-surface hover:bg-surface disabled:opacity-50"
                 >
                   {libraryPathValidating ? "…" : "Validate"}
-                </button>
-                <button
+                </Button>
+                <Button
                   type="button"
+                  variant="primary"
+                  size="sm"
                   onClick={handleSaveLibraryPath}
                   disabled={
                     libraryPathSaving ||
                     musicLibraryPathDraft.trim() === musicLibraryPath
                   }
-                  className="border border-primary bg-primary px-3 py-2 text-xs font-medium text-on-primary hover:opacity-90 disabled:opacity-50"
                 >
                   {libraryPathSaving ? "…" : "Save"}
-                </button>
+                </Button>
               </div>
               {libraryPathMsg && (
                 <p
-                  className={`mt-1 text-xs ${libraryPathOk ? "text-success" : "text-error"}`}
+                  className={`mt-1 text-xs ${libraryPathOk ? "text-success" : "text-destructive"}`}
                 >
                   {libraryPathMsg}
                 </p>
@@ -470,7 +467,7 @@ export function SettingsView() {
                     developer.spotify.com/dashboard
                   </a>
                   , then paste this Redirect URI into the app's settings:{" "}
-                  <span className="text-xs bg-surface-variant text-on-surface">
+                  <span className="text-xs bg-surface-alt text-on-surface">
                     {credsRelayUrl || "https://spotify-relay.vercel.app"}
                   </span>
                 </p>
@@ -480,22 +477,25 @@ export function SettingsView() {
                     <span className="flex items-center gap-2 text-xs text-on-surface">
                       <span className="h-2 w-2 rounded-full bg-success" />
                       Configured (id ending in{" "}
-                      <code className="bg-surface-variant px-1">
+                      <code className="bg-surface-alt px-1">
                         ...{venue.settings.spotify.clientIdHint ?? "????"}
                       </code>
                       )
                     </span>
-                    <button
+                    <Button
+                      variant="secondary"
+                      size="xs"
                       onClick={() => {
                         setCredsClientId("");
                         setCredsClientSecret("");
                         setCredsEditing(true);
                       }}
-                      className="border border-outline px-3 py-1.5 text-xs hover:bg-surface-variant"
                     >
                       Replace
-                    </button>
-                    <button
+                    </Button>
+                    <Button
+                      variant="destructive-soft"
+                      size="xs"
                       onClick={async () => {
                         if (
                           !confirm(
@@ -521,10 +521,9 @@ export function SettingsView() {
                         }
                       }}
                       disabled={credsSaving}
-                      className="border border-error/50 px-3 py-1.5 text-xs text-error hover:bg-error/10 disabled:opacity-50"
                     >
                       Clear
-                    </button>
+                    </Button>
                   </div>
                 ) : (
                   <div className="space-y-2">
@@ -544,7 +543,9 @@ export function SettingsView() {
                       compact
                     />
                     <div className="flex flex-wrap gap-2">
-                      <button
+                      <Button
+                        variant="primary"
+                        size="xs"
                         onClick={async () => {
                           if (
                             !credsClientId.trim() ||
@@ -580,21 +581,21 @@ export function SettingsView() {
                           }
                         }}
                         disabled={credsSaving}
-                        className="bg-primary px-3 py-1.5 text-xs font-medium text-on-primary hover:opacity-90 disabled:opacity-50"
                       >
                         {credsSaving ? "Saving..." : "Save credentials"}
-                      </button>
+                      </Button>
                       {venue?.settings.spotify?.configured && (
-                        <button
+                        <Button
+                          variant="secondary"
+                          size="xs"
                           onClick={() => {
                             setCredsClientId("");
                             setCredsClientSecret("");
                             setCredsEditing(false);
                           }}
-                          className="border border-outline px-3 py-1.5 text-xs hover:bg-surface-variant"
                         >
                           Cancel
-                        </button>
+                        </Button>
                       )}
                     </div>
                   </div>
@@ -727,22 +728,12 @@ export function SettingsView() {
             Default theme for the Now Playing display and the initial theme for
             new patrons. Existing patrons keep their own choice.
           </p>
-          <div className="mt-4 flex flex-wrap">
-            {BUILT_IN_THEMES.map((t) => (
-              <button
-                key={t}
-                type="button"
-                onClick={() => setDisplayTheme(t)}
-                className={`whitespace-nowrap px-3 py-1.5 text-xs font-medium border transition-colors ${
-                  displayTheme === t
-                    ? "bg-primary text-on-primary border-primary"
-                    : "text-on-surface-muted hover:text-on-surface hover:bg-surface-alt border-border"
-                }`}
-              >
-                {THEME_LABELS[t]}
-              </button>
-            ))}
-          </div>
+          <ThemePicker
+            value={displayTheme}
+            onChange={setDisplayTheme}
+            bordered
+            className="mt-4"
+          />
         </div>
         <FormInput
           label="QR Code Address Override"
