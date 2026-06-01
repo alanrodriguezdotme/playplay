@@ -67,7 +67,7 @@ const THEME_FONT_URL: Record<BuiltInTheme, string> = {
   light:
     "https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap",
   midnight:
-    "https://fonts.googleapis.com/css2?family=Din:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap",
+    "https://fonts.googleapis.com/css2?family=Jersey+25:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap",
   lounge:
     "https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap",
   outrun:

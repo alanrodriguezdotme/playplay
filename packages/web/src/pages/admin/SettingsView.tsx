@@ -313,7 +313,7 @@ export function SettingsView() {
   }
 
   return (
-    <div>
+    <div className="pb-16">
       <AdminPageHeader title="Settings" />
 
       {/* Venue Info */}

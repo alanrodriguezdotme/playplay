@@ -141,10 +141,10 @@ export function PatronLayout() {
 
   return (
     <QueueProvider>
-      <div className="flex min-h-screen flex-col bg-surface text-on-surface">
+      <div className="flex h-screen flex-col overflow-hidden bg-surface text-on-surface">
         <ConnectionIndicator />
         <TopBar onEditProfile={() => setShowEditProfile(true)} />
-        <main className="flex flex-1 flex-col pb-16">
+        <main className="flex flex-1 flex-col min-h-0 overflow-y-auto pb-16">
           <Outlet />
         </main>
         <BottomNav activeTab={activeTab} />

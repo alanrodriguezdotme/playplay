@@ -53,7 +53,10 @@ function AdminTopBar({ onLogout }: { onLogout: () => void }) {
   useEffect(() => {
     if (!showThemes) return;
     function handleClick(e: MouseEvent) {
-      if (themeMenuRef.current && !themeMenuRef.current.contains(e.target as Node)) {
+      if (
+        themeMenuRef.current &&
+        !themeMenuRef.current.contains(e.target as Node)
+      ) {
         setShowThemes(false);
       }
     }
@@ -198,10 +201,10 @@ export function AdminLayout() {
 
   return (
     <QueueProvider>
-      <div className="flex min-h-screen flex-col bg-surface text-on-surface">
+      <div className="flex h-screen flex-col overflow-hidden bg-surface text-on-surface">
         <ConnectionIndicator />
         <AdminTopBar onLogout={requestLogout} />
-        <div className="flex flex-1">
+        <div className="flex flex-1 min-h-0">
           <Sidebar activeTab={activeTab} />
           <main className="flex-1 overflow-y-auto pb-42 md:pb-24">
             <Outlet />
