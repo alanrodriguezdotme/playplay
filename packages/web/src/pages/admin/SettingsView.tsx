@@ -8,6 +8,7 @@ import {
   validateMusicLibraryPath,
   updateSpotifyCredentials,
   clearSpotifyCredentials,
+  resetListeningHistory,
 } from "../../api/admin";
 import {
   getSpotifyStatus,
@@ -82,6 +83,7 @@ export function SettingsView() {
   const [credsRelayUrl, setCredsRelayUrl] = useState("");
   const [credsSaving, setCredsSaving] = useState(false);
   const [credsEditing, setCredsEditing] = useState(false);
+  const [resettingHistory, setResettingHistory] = useState(false);
 
   // Debounced values for auto-save
   const debouncedVenueName = useDebounce(venueName, 800);
@@ -304,6 +306,30 @@ export function SettingsView() {
       setLibraryPathSaving(false);
     }
   }, [venue, musicLibraryPathDraft, showToast]);
+
+  const handleResetHistory = useCallback(async () => {
+    if (
+      !confirm(
+        "Reset listening history? This permanently deletes all played-song history and resets every song's play and add counts to zero. The current queue, your song library, and users are not affected. This cannot be undone.",
+      )
+    )
+      return;
+    setResettingHistory(true);
+    try {
+      const res = await resetListeningHistory();
+      showToast(
+        `History reset · ${res.deletedHistoryEntries} plays cleared`,
+        "success",
+      );
+    } catch (err) {
+      showToast(
+        err instanceof Error ? err.message : "Failed to reset history",
+        "error",
+      );
+    } finally {
+      setResettingHistory(false);
+    }
+  }, [showToast]);
 
   if (loading) {
     return (
@@ -783,6 +809,29 @@ export function SettingsView() {
             placeholder="http://192.168.1.50:8080/message"
           />
         )}
+      </div>
+
+      {/* Listening History */}
+      <div className="flex flex-col">
+        <SectionHeader title="Listening History" showTopBorder />
+        <div className="space-y-3 p-4">
+          <p className="text-xs text-on-surface-muted">
+            Clear the record of previously played songs and reset every song's
+            play and add counts to zero. This affects the recently-played
+            history and the History default-playlist source. The current queue,
+            your song library, and users are left untouched. This cannot be
+            undone.
+          </p>
+          <Button
+            type="button"
+            variant="destructive-soft"
+            size="sm"
+            onClick={handleResetHistory}
+            disabled={resettingHistory}
+          >
+            {resettingHistory ? "Resetting…" : "Reset listening history"}
+          </Button>
+        </div>
       </div>
     </div>
   );
