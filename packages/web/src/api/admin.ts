@@ -101,6 +101,13 @@ export async function clearMusicLibrary(): Promise<{
   return apiRequest("/api/admin/music/clear", { method: "POST" });
 }
 
+export async function resetListeningHistory(): Promise<{
+  deletedHistoryEntries: number;
+  resetSongs: number;
+}> {
+  return apiRequest("/api/admin/history/reset", { method: "POST" });
+}
+
 export async function changePassword(currentPassword: string, newPassword: string): Promise<{ message: string }> {
   return apiRequest<{ message: string }>("/api/admin/change-password", {
     method: "PATCH",

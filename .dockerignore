@@ -1,0 +1,16 @@
+.git
+node_modules
+**/node_modules
+dist
+**/dist
+build
+**/build
+*.log
+.env
+.env.*
+!.env.docker.example
+music
+packages/server/music
+packages/server/prisma/*.db
+packages/server/.playplay-configured
+**/tsconfig.tsbuildinfo

@@ -674,6 +674,40 @@ router.post("/music/clear", async (req, res, next) => {
   }
 });
 
+// ---- Listening History ----
+
+// POST /api/admin/history/reset — wipe play history for this venue: delete every
+// PLAYED queue entry (their votes cascade away) and zero each song's
+// totalPlays/totalAdds counters. Leaves the live queue (QUEUED/PLAYING), the
+// song catalog, and users untouched.
+router.post("/history/reset", async (req, res, next) => {
+  try {
+    const venueId = req.user!.venueId;
+
+    const result = await prisma.$transaction(async (tx) => {
+      const history = await tx.queueEntry.deleteMany({
+        where: { venueId, status: QUEUE_STATUS.PLAYED },
+      });
+      const songs = await tx.song.updateMany({
+        where: { venueId },
+        data: { totalPlays: 0, totalAdds: 0 },
+      });
+      return { deletedHistoryEntries: history.count, resetSongs: songs.count };
+    });
+
+    // The PLAYED log feeds the "from history" default-playlist pool; drop its cursor.
+    clearFallbackCursor(venueId);
+    await broadcastQueueUpdated(venueId);
+
+    console.log(
+      `[History Reset] venue=${venueId}: history=${result.deletedHistoryEntries} songs=${result.resetSongs}`
+    );
+    res.json(result);
+  } catch (err) {
+    next(err);
+  }
+});
+
 // ---- Password ----
 
 // PATCH /api/admin/change-password

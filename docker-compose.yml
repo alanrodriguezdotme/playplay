@@ -1,0 +1,21 @@
+services:
+  playplay:
+    build: .
+    # Host port and container port are kept equal on purpose: the Spotify OAuth
+    # flow bakes PORT into the callback state, so remapping (e.g. 8080:3001)
+    # breaks the connect round-trip. Change PORT in .env to move both together.
+    ports:
+      - "${PORT:-3001}:${PORT:-3001}"
+    volumes:
+      - playplay-data:/data        # SQLite DB (playplay.db) lives here
+      - ./music:/music             # drop your MP3s in ./music on the host
+    environment:
+      JWT_SECRET: "${JWT_SECRET:?set JWT_SECRET in .env — see .env.docker.example}"
+      DATABASE_URL: "file:/data/playplay.db"
+      MUSIC_LIBRARY_PATH: "/music"
+      PORT: "${PORT:-3001}"
+      PLAYPLAY_ANSWERS: "${PLAYPLAY_ANSWERS:-}"
+    restart: unless-stopped
+
+volumes:
+  playplay-data:
