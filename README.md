@@ -86,6 +86,48 @@ Say yes and you're live. Open `/admin` on the laptop, point the TV at `/now-play
 
 Almost every setting can be changed later in `/admin` settings or by re-running the wizard with `pnpm setup --reconfigure`. Once setup is complete, `pnpm start` (or the double-click launchers below) starts the server without re-prompting.
 
+## Run with Docker (alternative)
+
+Prefer containers? PlayPlay ships with a `Dockerfile` and `docker-compose.yml`, so you can run it **without installing Node, pnpm, or building anything on the host** — Docker does all of that inside the image. This is a drop-in alternative to `node scripts/setup.mjs` + `pnpm start`; all you need is [Docker](https://www.docker.com/) (Desktop on macOS/Windows, Engine on Linux).
+
+```bash
+git clone https://github.com/alanrodriguezdotme/playplay.git playplay
+cd playplay
+cp .env.docker.example .env       # then edit .env — see below
+docker compose up --build -d
+```
+
+Open `http://localhost:3001/admin` on the host, or `http://<host-LAN-IP>:3001/` from other devices on the Wi-Fi.
+
+### Configure `.env`
+
+`docker compose` reads `.env` automatically:
+
+- **`JWT_SECRET`** (required) — a long random string. Generate one with:
+  ```bash
+  node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
+  ```
+  Keep it stable — it's the key that encrypts stored Spotify credentials.
+- **`PORT`** — defaults to `3001`. Applied to both host and container (kept equal so Spotify OAuth callbacks resolve).
+- **`PLAYPLAY_ANSWERS`** (optional) — one line of JSON to seed the venue + admin on first boot. Leave it commented to configure interactively at `/admin` instead. See [`.env.docker.example`](.env.docker.example) for the format.
+
+### Day-to-day
+
+- **Add music** — drop MP3s into `./music` (bind-mounted to `/music`; no rebuild needed).
+- **Change config (`.env`)** — `docker compose up -d` (recreates the container, no rebuild).
+- **Update code / Dockerfile** — `docker compose up -d --build`.
+- **Stop** — `docker compose down` (keeps your data). `docker compose down -v` also deletes the database volume.
+
+Your SQLite database lives in the `playplay-data` Docker volume, so it survives restarts and rebuilds.
+
+### Notes
+
+- The in-app QR code and printed LAN URLs reflect the *container's* network, not the host's. On Docker Desktop, share `http://<host-LAN-IP>:3001/` with patrons manually (or set **QR Code Address Override** in Admin → Settings).
+- **Spotify playback** needs a browser in a *secure context*, which over plain HTTP means `localhost`. So the device that outputs Spotify audio should open `http://localhost:3001` on the machine running the container; other devices work fine as remotes. (Local-MP3 playback has no such restriction.)
+- The first-run seed runs **once** (tracked by a marker on the data volume); editing `PLAYPLAY_ANSWERS` later won't re-seed — change settings in `/admin` afterward.
+
+---
+
 ## Regular use
 
 After the first wizard run you have two equivalent ways to start the venue:
