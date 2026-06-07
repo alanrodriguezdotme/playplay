@@ -25,3 +25,5 @@ packages/server/.playplay-configured
 packages/server/tsconfig.tsbuildinfo
 packages/web/tsconfig.tsbuildinfo
 packages/shared/tsconfig.tsbuildinfo
+
+*.prompt.md
