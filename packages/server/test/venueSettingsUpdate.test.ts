@@ -72,6 +72,26 @@ describe("buildMergedVenueSettings", () => {
     expect(result.error.status).toBe(400);
   });
 
+  it("merges allowDownvotes through", () => {
+    const result = buildMergedVenueSettings(rawWithCreds(), { allowDownvotes: true });
+    expect("error" in result).toBe(false);
+    if ("error" in result) return;
+    expect(result.merged.allowDownvotes).toBe(true);
+    // Credentials must survive this save like any other field.
+    const spotify = result.merged.spotify as Record<string, unknown>;
+    expect(spotify.clientIdEnc).toBe("v1:encrypted-client-id");
+  });
+
+  it("rejects a non-boolean allowDownvotes", () => {
+    const result = buildMergedVenueSettings(rawWithCreds(), {
+      allowDownvotes: "yes" as unknown as boolean,
+    });
+    expect("error" in result).toBe(true);
+    if (!("error" in result)) return;
+    expect(result.error.status).toBe(400);
+    expect(result.error.code).toBe("validation");
+  });
+
   it("returns a validation error without touching credentials on bad input", () => {
     const result = buildMergedVenueSettings(rawWithCreds(), { maxSongsPerUser: 0 });
     expect("error" in result).toBe(true);

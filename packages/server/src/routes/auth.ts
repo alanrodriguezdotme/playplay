@@ -139,6 +139,7 @@ router.get("/venue-info", async (req, res) => {
     name: venue.name,
     slug: venue.slug,
     requiresVenueCode: otpMode === "venue-display",
+    allowDownvotes: (settings.allowDownvotes as boolean) ?? DEFAULTS.ALLOW_DOWNVOTES,
     displayTheme: resolveTheme(
       settings.displayTheme as string | undefined,
       DEFAULTS.DISPLAY_THEME,

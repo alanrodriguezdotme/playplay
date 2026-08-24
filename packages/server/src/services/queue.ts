@@ -126,6 +126,11 @@ export async function voteOnEntry(
       throw new QueueError(400, "invalid_status", "Can only vote on queued entries");
     }
 
+    const settings = getVenueSettings(entry.venue);
+    if (value === -1 && !settings.allowDownvotes) {
+      throw new QueueError(403, "downvotes_disabled", "Downvoting is disabled at this venue");
+    }
+
     if (value === 0) {
       // Remove the vote (cancel/undo)
       await tx.vote.deleteMany({
@@ -146,9 +151,13 @@ export async function voteOnEntry(
     });
     const newScore = agg._sum.value ?? 0;
 
-    const settings = getVenueSettings(entry.venue);
+    // Auto-removal is a downvote mechanic. In upvote-only mode a stale
+    // voteThreshold (e.g. 0) must not silently drop a song when its last
+    // upvote is withdrawn.
     const newStatus =
-      newScore <= settings.voteThreshold ? QUEUE_STATUS.REMOVED : entry.status;
+      settings.allowDownvotes && newScore <= settings.voteThreshold
+        ? QUEUE_STATUS.REMOVED
+        : entry.status;
 
     const updated = await tx.queueEntry.update({
       where: { id: entryId },

@@ -84,6 +84,10 @@ export function buildMergedVenueSettings(
     if (typeof body.voteThreshold !== "number") return fail("voteThreshold must be a number");
     merged.voteThreshold = body.voteThreshold;
   }
+  if (body.allowDownvotes !== undefined) {
+    if (typeof body.allowDownvotes !== "boolean") return fail("allowDownvotes must be a boolean");
+    merged.allowDownvotes = body.allowDownvotes;
+  }
   if (body.maxSongsPerUser !== undefined) {
     if (typeof body.maxSongsPerUser !== "number" || body.maxSongsPerUser < 1) return fail("maxSongsPerUser must be >= 1");
     merged.maxSongsPerUser = body.maxSongsPerUser;

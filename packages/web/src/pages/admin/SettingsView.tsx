@@ -56,6 +56,7 @@ export function SettingsView() {
 
   // Settings form state
   const [voteThreshold, setVoteThreshold] = useState(-5);
+  const [allowDownvotes, setAllowDownvotes] = useState(false);
   const [maxSongsPerUser, setMaxSongsPerUser] = useState(3);
   const [defaultPlaylist, setDefaultPlaylist] = useState<DefaultPlaylistConfig>(
     DEFAULT_PLAYLIST_FALLBACK,
@@ -90,6 +91,7 @@ export function SettingsView() {
   const debouncedVenueEmail = useDebounce(venueEmail, 800);
   const debouncedVenuePhone = useDebounce(venuePhone, 800);
   const debouncedVoteThreshold = useDebounce(voteThreshold, 800);
+  const debouncedAllowDownvotes = useDebounce(allowDownvotes, 400);
   const debouncedMaxSongsPerUser = useDebounce(maxSongsPerUser, 800);
   const debouncedDisplayQrSize = useDebounce(displayQrSize, 800);
   const debouncedDisplayShowHeader = useDebounce(displayShowHeader, 400);
@@ -107,6 +109,7 @@ export function SettingsView() {
       setVenueEmail(data.email);
       setVenuePhone(data.phone);
       setVoteThreshold(data.settings.voteThreshold);
+      setAllowDownvotes(data.settings.allowDownvotes);
       setMaxSongsPerUser(data.settings.maxSongsPerUser);
       setDefaultPlaylist(data.settings.defaultPlaylist);
       setDisplayQrSize(data.settings.displayQrSize);
@@ -182,6 +185,7 @@ export function SettingsView() {
 
     const body: AdminVenueSettingsUpdateBody = {
       voteThreshold: debouncedVoteThreshold,
+      allowDownvotes: debouncedAllowDownvotes,
       maxSongsPerUser: debouncedMaxSongsPerUser,
       displayQrSize: debouncedDisplayQrSize,
       displayShowHeader: debouncedDisplayShowHeader,
@@ -195,6 +199,7 @@ export function SettingsView() {
     const s = venue.settings;
     if (
       debouncedVoteThreshold === s.voteThreshold &&
+      debouncedAllowDownvotes === s.allowDownvotes &&
       debouncedMaxSongsPerUser === s.maxSongsPerUser &&
       debouncedDisplayQrSize === s.displayQrSize &&
       debouncedDisplayShowHeader === s.displayShowHeader &&
@@ -219,6 +224,7 @@ export function SettingsView() {
       });
   }, [
     debouncedVoteThreshold,
+    debouncedAllowDownvotes,
     debouncedMaxSongsPerUser,
     debouncedDisplayQrSize,
     debouncedDisplayShowHeader,
@@ -383,14 +389,22 @@ export function SettingsView() {
       {/* Queue Settings */}
       <div className="flex flex-col">
         <SectionHeader title="Queue Settings" showTopBorder />
-        <FormInput
-          label="Vote Threshold"
-          description="Songs with a vote score at or below this value are automatically removed."
-          type="number"
-          value={voteThreshold}
-          onChange={(v) => setVoteThreshold(parseInt(v) || 0)}
-          max={0}
+        <FormToggle
+          label="Allow Downvotes"
+          description="Let patrons downvote songs. When off, patrons can only upvote."
+          checked={allowDownvotes}
+          onChange={setAllowDownvotes}
         />
+        {allowDownvotes && (
+          <FormInput
+            label="Vote Threshold"
+            description="Songs with a vote score at or below this value are automatically removed."
+            type="number"
+            value={voteThreshold}
+            onChange={(v) => setVoteThreshold(parseInt(v) || 0)}
+            max={0}
+          />
+        )}
         <FormInput
           label="Max Songs Per User"
           description="Maximum number of songs a patron can have in the queue at once."

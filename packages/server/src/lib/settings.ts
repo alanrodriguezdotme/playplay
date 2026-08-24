@@ -94,6 +94,7 @@ export function getVenueSettings(venue: { settings: string | unknown }): VenueSe
   const storedSpotify = readStoredSpotify(s.spotify);
   return {
     voteThreshold: (s.voteThreshold as number) ?? DEFAULTS.VOTE_THRESHOLD,
+    allowDownvotes: (s.allowDownvotes as boolean) ?? DEFAULTS.ALLOW_DOWNVOTES,
     maxSongsPerUser: (s.maxSongsPerUser as number) ?? DEFAULTS.MAX_SONGS_PER_USER,
     defaultPlaylist: parseDefaultPlaylist(s.defaultPlaylist, (s.defaultPlaylistPath as string) ?? ""),
     displayQrSize: (s.displayQrSize as number) ?? DEFAULTS.DISPLAY_QR_SIZE,

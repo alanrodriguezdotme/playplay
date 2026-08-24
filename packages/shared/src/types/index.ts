@@ -18,6 +18,8 @@ export interface Venue {
 
 export interface VenueSettings {
   voteThreshold: number;
+  /** When false (the default), patrons can only upvote. */
+  allowDownvotes: boolean;
   maxSongsPerUser: number;
   defaultPlaylist: DefaultPlaylistConfig;
   displayQrSize: number;
@@ -280,6 +282,7 @@ export interface AdminVenueResponse {
 
 export interface AdminVenueSettingsUpdateBody {
   voteThreshold?: number;
+  allowDownvotes?: boolean;
   maxSongsPerUser?: number;
   defaultPlaylist?: DefaultPlaylistConfig;
   displayQrSize?: number;

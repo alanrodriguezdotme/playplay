@@ -30,6 +30,7 @@ export function getVenueInfo() {
     name: string;
     slug: string;
     requiresVenueCode: boolean;
+    allowDownvotes: boolean;
     displayTheme: string;
   }>("/api/auth/venue-info");
 }
